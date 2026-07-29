@@ -5,21 +5,27 @@ interface TouchState {
   left: boolean;
   right: boolean;
   block: boolean;
+  jumpHeld: boolean;
   jumpQueued: boolean;
   attackQueued: boolean;
+  rollQueued: boolean;
+  interactQueued: boolean;
 }
 
 type HoldKey = 'left' | 'right' | 'block';
-type TapKey = 'jumpQueued' | 'attackQueued';
-type ControlIcon = 'left' | 'right' | 'jump' | 'attack' | 'block';
+type TapKey = 'jumpQueued' | 'attackQueued' | 'rollQueued' | 'interactQueued';
+type ControlIcon = 'left' | 'right' | 'jump' | 'attack' | 'block' | 'roll' | 'interact';
 
 export class TouchControls {
   private readonly state: TouchState = {
     left: false,
     right: false,
     block: false,
+    jumpHeld: false,
     jumpQueued: false,
     attackQueued: false,
+    rollQueued: false,
+    interactQueued: false,
   };
   private readonly objects: Phaser.GameObjects.GameObject[] = [];
   private readonly hapticsEnabled: boolean;
@@ -28,6 +34,8 @@ export class TouchControls {
     this.hapticsEnabled = SaveManager.load().settings.hapticsEnabled !== false;
     this.addHoldButton(scene, 94, 620, 'left', 'left', 0x4e73ba, '移动');
     this.addHoldButton(scene, 184, 620, 'right', 'right', 0x4e73ba, '移动');
+    this.addTapButton(scene, 824, 510, 'interact', 'interactQueued', 0xf0bd66, '交');
+    this.addTapButton(scene, 918, 626, 'roll', 'rollQueued', 0xa279e8, '闪');
     this.addTapButton(scene, 1000, 620, 'jump', 'jumpQueued', 0x4b82ca, '跃');
     this.addTapButton(scene, 1092, 592, 'attack', 'attackQueued', 0xcf5268, '斩');
     this.addHoldButton(scene, 1182, 620, 'block', 'block', 0x36a88f, '御');
@@ -43,6 +51,10 @@ export class TouchControls {
     return this.state.block;
   }
 
+  get jumpHeld(): boolean {
+    return this.state.jumpHeld;
+  }
+
   consumeJump(): boolean {
     const value = this.state.jumpQueued;
     this.state.jumpQueued = false;
@@ -52,6 +64,18 @@ export class TouchControls {
   consumeAttack(): boolean {
     const value = this.state.attackQueued;
     this.state.attackQueued = false;
+    return value;
+  }
+
+  consumeRoll(): boolean {
+    const value = this.state.rollQueued;
+    this.state.rollQueued = false;
+    return value;
+  }
+
+  consumeInteract(): boolean {
+    const value = this.state.interactQueued;
+    this.state.interactQueued = false;
     return value;
   }
 
@@ -94,11 +118,15 @@ export class TouchControls {
     caption: string,
   ): void {
     const button = this.createButton(scene, x, y, icon, color, caption);
-    const release = () => this.setPressed(scene, button.container, button.inner, button.ring, false, color);
+    const release = () => {
+      if (key === 'jumpQueued') this.state.jumpHeld = false;
+      this.setPressed(scene, button.container, button.inner, button.ring, false, color);
+    };
     button.container.on('pointerdown', () => {
       this.state[key] = true;
+      if (key === 'jumpQueued') this.state.jumpHeld = true;
       this.setPressed(scene, button.container, button.inner, button.ring, true, color);
-      this.buzz(key === 'attackQueued' ? 11 : 8);
+      this.buzz(key === 'attackQueued' ? 11 : key === 'rollQueued' ? 9 : key === 'interactQueued' ? 10 : 8);
     });
     button.container
       .on('pointerup', release)
@@ -221,6 +249,26 @@ export class TouchControls {
         .lineTo(offsetX + 17, offsetY - 16)
         .lineTo(offsetX + 15, offsetY - 8)
         .strokePath();
+      return;
+    }
+    if (icon === 'roll') {
+      graphics
+        .beginPath()
+        .arc(offsetX, offsetY + 2, 13, .3, Math.PI * 1.8)
+        .strokePath();
+      graphics
+        .beginPath()
+        .moveTo(offsetX + 13, offsetY - 2)
+        .lineTo(offsetX + 8, offsetY - 11)
+        .lineTo(offsetX + 18, offsetY - 8)
+        .strokePath();
+      return;
+    }
+    if (icon === 'interact') {
+      graphics.lineBetween(offsetX - 9, offsetY - 14, offsetX - 9, offsetY + 14);
+      graphics.lineBetween(offsetX - 9, offsetY - 14, offsetX + 10, offsetY - 14);
+      graphics.lineBetween(offsetX - 9, offsetY, offsetX + 7, offsetY);
+      graphics.lineBetween(offsetX - 9, offsetY + 14, offsetX + 10, offsetY + 14);
       return;
     }
     graphics

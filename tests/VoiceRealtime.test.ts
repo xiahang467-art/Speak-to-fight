@@ -27,7 +27,7 @@ describe('AI interpretation allowlist', () => {
     'lantern','bell','gate','charm','bamboo','leaf','umbrella','bridge','noodles',
     'coin','basket','cup','plate','spoon','pan','kettle','fridge','apple','table',
     'book','lamp','computer','phone','clock','window','desk','ticket','train','door',
-    'seat','bag','map',
+    'seat','bag','map','lock','lever','altar','statue','tablet',
   ];
 
   it('rejects stale ids and arbitrary items', () => {

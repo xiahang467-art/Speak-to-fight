@@ -1,13 +1,15 @@
 import type { AIInterpretation } from './VoiceTypes';
 import type { GameplayIntent } from '../language/GameplayCommand';
 
-const allowedIntents = new Set<string>(['SUMMON_EQUIPMENT','MOVE_OBJECT','THROW_OBJECT','OPEN_OBJECT','TURN_LIGHT_OFF','CAST_SKILL','SUMMON_WRONG_ITEM','USE_OBJECT','UNKNOWN']);
+const allowedIntents = new Set<string>(['SUMMON_EQUIPMENT','MOVE_OBJECT','THROW_OBJECT','OPEN_OBJECT','TURN_LIGHT_OFF','CAST_SKILL','SUMMON_WRONG_ITEM','USE_OBJECT','PLACE_MODULE','REPAIR_MODULE','UPGRADE_MODULE','REMOVE_MODULE','START_WAVE','UNKNOWN']);
 const objectIds = [
+  'wood','stone','iron',
   'shield','sword','chair','bottle','box','cabinet','light','help','heal','push',
   'ship','dictionary','bed','heel','eyes','desert','lantern','bell','gate','charm',
   'bamboo','leaf','umbrella','bridge','noodles','coin','basket','cup','plate',
   'spoon','pan','kettle','fridge','apple','table','book','lamp','computer','phone',
   'clock','window','desk','ticket','train','door','seat','bag','map',
+  'lock','lever','altar','statue','tablet',
 ] as const;
 const allowedItems = new Set<string>(objectIds);
 const allowedTargets = new Set<string>(['player','enemy', ...objectIds]);
@@ -32,6 +34,8 @@ export function validateInterpretation(value: unknown, expectedId: string): AIIn
     if (typeof value.detectedMistake.targetWord !== 'string' || typeof value.detectedMistake.spokenWord !== 'string' || typeof value.detectedMistake.type !== 'string' || !allowedMistakeTypes.has(value.detectedMistake.type)) return;
   }
   if (value.intent === 'USE_OBJECT' && (typeof value.itemId !== 'string' || !allowedItems.has(value.itemId))) return;
+  if (['PLACE_MODULE','REPAIR_MODULE','UPGRADE_MODULE','REMOVE_MODULE'].includes(value.intent as string)
+    && (typeof value.itemId !== 'string' || !allowedItems.has(value.itemId))) return;
   const interpretation: AIInterpretation = {
     utteranceId: expectedId,
     naturalText: value.naturalText,

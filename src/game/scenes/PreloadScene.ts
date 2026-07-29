@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { ARENAS } from '../arena/BattleContent';
+import { REGION_ONE_IMAGE_CROPS, REGION_ONE_IMAGES } from '../rogue/RegionOneContent';
+import { DEFENSE_MODULES } from '../defense/DefenseModules';
 
 export class PreloadScene extends Phaser.Scene {
   private reducedMotion = false;
@@ -111,14 +113,27 @@ export class PreloadScene extends Phaser.Scene {
       this.load.image(arena.textureKey, arena.asset);
       this.load.image(arena.platformTextureKey, arena.platformAsset);
     });
+    REGION_ONE_IMAGES.forEach(([key, path]) => {
+      if (!this.textures.exists(key)) this.load.image(key, path);
+    });
+    DEFENSE_MODULES.forEach((module) => {
+      if (module.textureKey && module.assetPath && !this.textures.exists(module.textureKey)) {
+        this.load.image(module.textureKey, module.assetPath);
+      }
+    });
     this.load.image('scene-home-base-v2', '/assets/scenes/home-base-v2.webp');
     this.load.image('scene-restaurant-v2', '/assets/scenes/restaurant-v2.webp');
     this.load.image('scene-training-dojo-v2', '/assets/scenes/training-dojo-v2.webp');
     this.load.image('vfx-anime-slash-v1', '/assets/vfx/anime-slash-v1.webp');
     this.load.image('vfx-anime-impact-v1', '/assets/vfx/anime-impact-v1.webp');
+    this.load.image('defense-shop-wizard', '/assets/shop/merchant.png');
   }
 
   create(): void {
+    Object.entries(REGION_ONE_IMAGE_CROPS).forEach(([key, crop]) => {
+      const texture = this.textures.get(key);
+      if (!texture.has('clean')) texture.add('clean', 0, crop[0], crop[1], crop[2], crop[3]);
+    });
     this.cameras.main.fadeOut(this.reducedMotion ? 0 : 180, 2, 5, 13);
     this.time.delayedCall(this.reducedMotion ? 0 : 165, () => this.scene.start('MainMenuScene'));
   }

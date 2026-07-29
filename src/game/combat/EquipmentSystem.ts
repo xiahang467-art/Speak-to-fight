@@ -6,7 +6,14 @@ export class EquipmentSystem {
   private shield?: Phaser.GameObjects.Container;
   private sword?: Phaser.GameObjects.Container;
   private readonly highEffects: boolean;
-  damageMultiplier = 1;
+  private baseDamageMultiplier = 1;
+  private swordDamageMultiplier = 1;
+
+  get damageMultiplier(): number { return this.baseDamageMultiplier * this.swordDamageMultiplier; }
+  set damageMultiplier(value: number) { this.baseDamageMultiplier = value; }
+  setBaseDamageMultiplierAtLeast(value: number): void {
+    this.baseDamageMultiplier = Math.max(this.baseDamageMultiplier, value);
+  }
 
   constructor(private readonly scene: Phaser.Scene, private readonly player: Player) {
     this.highEffects = SaveManager.load().settings.effectsQuality !== 'low';
@@ -185,7 +192,7 @@ export class EquipmentSystem {
 
   private equipSword(): void {
     this.sword?.destroy();
-    this.damageMultiplier = 1.55;
+    this.swordDamageMultiplier = 1.55;
     const blade = this.scene.add.graphics();
     blade.fillStyle(0x02050c, 1).fillRoundedRect(-9, -8, 33, 16, 4);
     blade.fillStyle(0x6b3f1f, 1).fillRoundedRect(-7, -5, 24, 10, 3);
@@ -264,7 +271,7 @@ export class EquipmentSystem {
         onComplete: () => sword.destroy(),
       });
       this.sword = undefined;
-      this.damageMultiplier = 1;
+      this.swordDamageMultiplier = 1;
     });
   }
 

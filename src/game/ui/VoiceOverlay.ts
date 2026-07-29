@@ -3,7 +3,7 @@ import { SaveManager } from '../../storage/SaveManager';
 import { VoiceInputController } from '../../voice/VoiceInputController';
 import { providerLabel, vibrateVoiceSuccess } from '../../voice/VoiceFeedback';
 import type { AIInterpretation, VoiceChannelState, VoiceUtterance } from '../../voice/VoiceTypes';
-import { getArena } from '../arena/BattleContent';
+import { getArena, type ArenaId } from '../arena/BattleContent';
 import { EventBus } from '../events/EventBus';
 import { GameEvents } from '../events/GameEvents';
 
@@ -24,17 +24,19 @@ export interface VoiceOverlayDictionaryEntry {
 }
 
 export interface VoiceOverlayOptions {
+  arenaId?: ArenaId;
   dictionary?: readonly VoiceOverlayDictionaryEntry[];
   patterns?: readonly string[];
   title?: string;
   placeholder?: string;
+  interpret?: boolean;
 }
 
 const failureCopy: Record<string, string> = {
   'not-in-lesson': '不在本局言灵词库 · 展开「本局言灵」查看',
   'not-equipped': '言灵尚未装备 · 下一局可在战前配置',
   confusable: '发音相近但意思不同 · 再清晰地说一次',
-  unknown: '暂时无法理解这句表达 · 可以换个句式',
+  unknown: '暂时无法理解 · 请看清本局提示后再试一次',
   'word-not-visible': '没有识别到未激活的完整单词 · 看清方块后再读一次',
   'letter-spelling': '请直接朗读完整单词 · 不需要逐个字母拼读',
   'ambiguous-word': '一次只读一个方块 · 请选择一个言灵',
@@ -54,9 +56,9 @@ export class VoiceOverlay {
   constructor(mode: 'battle' | 'training' | 'command-block' = 'battle', options: VoiceOverlayOptions = {}) {
     const host = document.querySelector<HTMLElement>('#dom-overlay');
     if (!host) throw new Error('无法找到 DOM 覆盖层 #dom-overlay');
-    const arena = getArena(SaveManager.load().selectedArenaId);
+    const arena = getArena(options.arenaId ?? SaveManager.load().selectedArenaId);
     this.mode = mode;
-    this.controller = new VoiceInputController({ interpret: mode !== 'command-block' });
+    this.controller = new VoiceInputController({ interpret: options.interpret ?? mode !== 'command-block' });
     const dictionary = options.dictionary ?? arena.lesson.words.map((entry) => ({
       word: entry.english,
       chinese: entry.chinese,
@@ -69,7 +71,7 @@ export class VoiceOverlay {
     this.root.className = `voice-command-ui ${mode}-voice-ui`;
     this.root.style.setProperty('--voice-accent', arena.accentCss);
     this.root.innerHTML = `
-      <div class="voice-words" aria-live="polite" aria-atomic="false">
+      <div class="voice-words">
         <div class="voice-meta">
           <span class="voice-channel"><i></i>OFF</span>
           <span class="voice-system-label">INCANTATION LINK</span>
@@ -82,13 +84,14 @@ export class VoiceOverlay {
         <div class="voice-success-rings" aria-hidden="true"><i></i><i></i></div>
         <div class="voice-sparks" aria-hidden="true"></div>
       </div>
+      <span class="voice-announcer" aria-live="polite" aria-atomic="true"></span>
 
-      <button class="lesson-peek" type="button">
+      <button class="lesson-peek" type="button" aria-expanded="false" aria-controls="voice-lesson-drawer">
         <span>${title}</span><i aria-hidden="true"></i>
       </button>
-      <aside class="lesson-drawer" aria-hidden="true">
+      <aside class="lesson-drawer" id="voice-lesson-drawer" aria-hidden="true">
         <header>
-          <small>BATTLE DICTIONARY · ${dictionary.length} WORDS / ${patterns.length} PATTERNS</small>
+          <small>BATTLE DICTIONARY · ${dictionary.length} WORDS${patterns.length ? ` / ${patterns.length} PATTERNS` : ''}</small>
           <strong>${arena.name} · ${title}</strong>
         </header>
         <div class="lesson-word-grid">
@@ -100,9 +103,9 @@ export class VoiceOverlay {
             </span>
           `).join('')}
         </div>
-        <div class="lesson-pattern-list">
+        ${patterns.length ? `<div class="lesson-pattern-list">
           ${patterns.map((pattern) => `<em>${pattern}</em>`).join('')}
-        </div>
+        </div>` : ''}
       </aside>
 
       <div class="voice-actions">
@@ -173,6 +176,7 @@ export class VoiceOverlay {
     const open = this.root.classList.toggle('lesson-open');
     this.root.classList.remove('writing');
     this.root.querySelector<HTMLInputElement>('input')?.blur();
+    this.root.querySelector('.lesson-peek')?.setAttribute('aria-expanded', String(open));
     this.root.querySelector('.lesson-drawer')?.setAttribute('aria-hidden', String(!open));
   };
 
@@ -199,6 +203,11 @@ export class VoiceOverlay {
     if ((event.target as HTMLElement)?.tagName === 'INPUT') return;
     if (event.code === 'KeyL') this.toggleVoice();
     if (event.code === 'KeyN') this.toggleWrite();
+    if (event.code === 'Escape') {
+      this.root.classList.remove('writing', 'lesson-open');
+      this.root.querySelector('.lesson-peek')?.setAttribute('aria-expanded', 'false');
+      this.root.querySelector('.lesson-drawer')?.setAttribute('aria-hidden', 'true');
+    }
   };
 
   private utterance = (utterance: VoiceUtterance): void => {
@@ -208,6 +217,7 @@ export class VoiceOverlay {
     if (utterance.partialText) this.renderWords(utterance.partialText, true);
     if (utterance.finalRawText) {
       this.renderWords(utterance.finalRawText, false);
+      this.text('.voice-announcer', `你说的是：${utterance.finalRawText}`);
       this.audio.play('voiceCommit');
     }
   };
@@ -252,7 +262,8 @@ export class VoiceOverlay {
     this.spawnSparks();
     this.audio.play('voiceSuccess');
     const save = SaveManager.load();
-    vibrateVoiceSuccess(navigator, save.settings.hapticsEnabled !== false, Boolean(data.challenge));
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    vibrateVoiceSuccess(navigator, save.settings.hapticsEnabled !== false && !reducedMotion, Boolean(data.challenge));
     window.setTimeout(() => this.root.classList.remove('succeeded'), 1050);
     this.scheduleClear(2400);
   };
@@ -359,7 +370,47 @@ export class VoiceOverlay {
     this.controller.cancel();
   }
 
+  setInterpretationContext(context: Record<string, unknown>): void {
+    this.controller.setInterpretationContext(context);
+  }
+
   setVisible(visible: boolean): void {
     this.root.style.display = visible ? '' : 'none';
+  }
+
+  pauseForModal(): boolean {
+    const wasListening = this.controller.isContinuous;
+    if (wasListening) this.controller.stopContinuous();
+    this.root.classList.remove('writing', 'lesson-open');
+    this.root.querySelector<HTMLInputElement>('input')?.blur();
+    this.setVisible(false);
+    return wasListening;
+  }
+
+  resumeAfterModal(resumeListening: boolean): void {
+    this.setVisible(true);
+    if (resumeListening) this.controller.startContinuous();
+  }
+
+  updateLesson(dictionary: readonly VoiceOverlayDictionaryEntry[], title = '本局单词'): void {
+    const peekLabel = this.root.querySelector<HTMLElement>('.lesson-peek span');
+    const summary = this.root.querySelector<HTMLElement>('.lesson-drawer header small');
+    const heading = this.root.querySelector<HTMLElement>('.lesson-drawer header strong');
+    const grid = this.root.querySelector<HTMLElement>('.lesson-word-grid');
+    if (peekLabel) peekLabel.textContent = title;
+    if (summary) summary.textContent = `BATTLE DICTIONARY · ${dictionary.length} WORDS`;
+    if (heading) heading.textContent = `${title} · 魔法书配置`;
+    if (!grid) return;
+    grid.replaceChildren(...dictionary.map((entry, index) => {
+      const row = document.createElement('span');
+      const number = document.createElement('small');
+      const word = document.createElement('b');
+      const effect = document.createElement('em');
+      number.textContent = String(index + 1).padStart(2, '0');
+      word.textContent = entry.word;
+      effect.textContent = `${entry.chinese} · ${entry.effect}`;
+      row.append(number, word, effect);
+      return row;
+    }));
   }
 }

@@ -1,0 +1,234 @@
+[
+  {
+    "name": "pillar_01",
+    "file": "Sprites/pillar_01.png",
+    "size": [
+      142,
+      257
+    ]
+  },
+  {
+    "name": "pillar_02",
+    "file": "Sprites/pillar_02.png",
+    "size": [
+      162,
+      300
+    ]
+  },
+  {
+    "name": "pillar_03",
+    "file": "Sprites/pillar_03.png",
+    "size": [
+      137,
+      208
+    ]
+  },
+  {
+    "name": "pillar_04",
+    "file": "Sprites/pillar_04.png",
+    "size": [
+      138,
+      199
+    ]
+  },
+  {
+    "name": "pillar_05",
+    "file": "Sprites/pillar_05.png",
+    "size": [
+      124,
+      205
+    ]
+  },
+  {
+    "name": "arch_01",
+    "file": "Sprites/arch_01.png",
+    "size": [
+      336,
+      281
+    ]
+  },
+  {
+    "name": "pillar_06",
+    "file": "Sprites/pillar_06.png",
+    "size": [
+      131,
+      297
+    ]
+  },
+  {
+    "name": "statue_owl",
+    "file": "Sprites/statue_owl.png",
+    "size": [
+      157,
+      219
+    ]
+  },
+  {
+    "name": "statue_wing",
+    "file": "Sprites/statue_wing.png",
+    "size": [
+      172,
+      222
+    ]
+  },
+  {
+    "name": "statue_guard",
+    "file": "Sprites/statue_guard.png",
+    "size": [
+      130,
+      216
+    ]
+  },
+  {
+    "name": "tablet",
+    "file": "Sprites/tablet.png",
+    "size": [
+      148,
+      177
+    ]
+  },
+  {
+    "name": "altar",
+    "file": "Sprites/altar.png",
+    "size": [
+      152,
+      150
+    ]
+  },
+  {
+    "name": "head",
+    "file": "Sprites/head.png",
+    "size": [
+      128,
+      139
+    ]
+  },
+  {
+    "name": "banner_blue",
+    "file": "Sprites/banner_blue.png",
+    "size": [
+      112,
+      238
+    ]
+  },
+  {
+    "name": "banner_red",
+    "file": "Sprites/banner_red.png",
+    "size": [
+      79,
+      202
+    ]
+  },
+  {
+    "name": "banner_white",
+    "file": "Sprites/banner_white.png",
+    "size": [
+      142,
+      203
+    ]
+  },
+  {
+    "name": "signpost",
+    "file": "Sprites/signpost.png",
+    "size": [
+      172,
+      205
+    ]
+  },
+  {
+    "name": "warning_sign",
+    "file": "Sprites/warning_sign.png",
+    "size": [
+      142,
+      204
+    ]
+  },
+  {
+    "name": "notice_board",
+    "file": "Sprites/notice_board.png",
+    "size": [
+      172,
+      202
+    ]
+  },
+  {
+    "name": "crate",
+    "file": "Sprites/crate.png",
+    "size": [
+      118,
+      201
+    ]
+  },
+  {
+    "name": "barrel",
+    "file": "Sprites/barrel.png",
+    "size": [
+      140,
+      131
+    ]
+  },
+  {
+    "name": "rope_post",
+    "file": "Sprites/rope_post.png",
+    "size": [
+      112,
+      262
+    ]
+  },
+  {
+    "name": "gallows",
+    "file": "Sprites/gallows.png",
+    "size": [
+      192,
+      276
+    ]
+  },
+  {
+    "name": "hook_post",
+    "file": "Sprites/hook_post.png",
+    "size": [
+      142,
+      242
+    ]
+  },
+  {
+    "name": "rope_fence",
+    "file": "Sprites/rope_fence.png",
+    "size": [
+      282,
+      223
+    ]
+  },
+  {
+    "name": "anchor",
+    "file": "Sprites/anchor.png",
+    "size": [
+      132,
+      247
+    ]
+  },
+  {
+    "name": "door",
+    "file": "Sprites/door.png",
+    "size": [
+      202,
+      226
+    ]
+  },
+  {
+    "name": "lock",
+    "file": "Sprites/lock.png",
+    "size": [
+      162,
+      210
+    ]
+  },
+  {
+    "name": "lever",
+    "file": "Sprites/lever.png",
+    "size": [
+      127,
+      112
+    ]
+  }
+]

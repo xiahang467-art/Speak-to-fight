@@ -93,13 +93,13 @@ export class StickFigureRig {
   private readonly silhouette: Phaser.GameObjects.Graphics;
   private readonly body: Phaser.GameObjects.Graphics;
   private readonly accents: Phaser.GameObjects.Graphics;
-  private readonly primaryColor: number;
-  private readonly secondaryColor: number;
+  private primaryColor: number;
+  private secondaryColor: number;
   private readonly friendly: boolean;
   private readonly highEffects: boolean;
   private readonly trailFrames: TrailFrame[] = [];
   private pose = idlePose();
-  private action: 'none' | 'attack' | 'hit' | 'cast' | 'defeat' = 'none';
+  private action: 'none' | 'attack' | 'hit' | 'cast' | 'roll' | 'defeat' = 'none';
   private attackVariant: 0 | 1 | 2 = 0;
   private actionStarted = 0;
   private actionEnds = 0;
@@ -118,6 +118,8 @@ export class StickFigureRig {
   private lastSpeed = 0;
   private stoppedAt = -1000;
   private stopFromSpeed = 0;
+  private visualScale = 1;
+  private weaponMode: 'blade' | 'book' | 'none' = 'blade';
 
   constructor(scene: Phaser.Scene, color: number, depth = 12) {
     this.trail = scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
@@ -147,7 +149,7 @@ export class StickFigureRig {
     now: number,
     delta: number,
   ): void {
-    this.container.setPosition(x, y - 3).setScale(facing, 1);
+    this.container.setPosition(x, y - 11).setScale(facing * this.visualScale, this.visualScale);
     if (grounded && !this.wasGrounded) this.landedAt = now;
     if (blocked && !this.wasBlocked) this.blockStarted = now;
     this.wasGrounded = grounded;
@@ -185,6 +187,7 @@ export class StickFigureRig {
     if (this.action === 'attack') target = this.attackPose(this.actionProgress(now));
     if (this.action === 'hit') target = this.hitPose(this.actionProgress(now));
     if (this.action === 'cast') target = this.castPose(now * 0.004, this.actionProgress(now));
+    if (this.action === 'roll') target = this.rollPose(this.actionProgress(now));
     if (this.action === 'defeat') {
       this.defeatProgress = Math.min(1, this.defeatProgress + delta / 640);
       target = this.defeatPose(this.defeatProgress);
@@ -196,6 +199,8 @@ export class StickFigureRig {
         ? 24
         : this.action === 'cast'
           ? 42
+          : this.action === 'roll'
+            ? 22
           : 62;
     const exponential = 1 - Math.exp(-delta / timeConstant);
     const blend = 1 - (1 - exponential) ** 2.25;
@@ -230,10 +235,30 @@ export class StickFigureRig {
     this.actionEnds = now + 520;
   }
 
+  playRoll(now: number): void {
+    this.action = 'roll';
+    this.actionStarted = now;
+    this.actionEnds = now + 390;
+    this.lastTrailAt = now - 100;
+  }
+
   playDefeat(): void {
     this.action = 'defeat';
     this.defeatProgress = 0;
     this.actionEnds = Number.POSITIVE_INFINITY;
+  }
+
+  setVisualScale(value: number): void {
+    this.visualScale = Phaser.Math.Clamp(value, .5, 2.4);
+  }
+
+  setPalette(primary: number, secondary: number): void {
+    this.primaryColor = primary;
+    this.secondaryColor = secondary;
+  }
+
+  setWeaponMode(mode: 'blade' | 'book' | 'none'): void {
+    this.weaponMode = mode;
   }
 
   destroy(): void {
@@ -246,9 +271,11 @@ export class StickFigureRig {
   }
 
   private captureTrail(x: number, y: number, facing: 1 | -1, velocityX: number, now: number): void {
-    const activeMotion = this.action === 'attack' || this.action === 'hit' || Math.abs(velocityX) > 120;
+    const activeMotion = this.action === 'attack' || this.action === 'hit' || this.action === 'roll' || Math.abs(velocityX) > 120;
     const trailInterval = this.action === 'attack'
       ? this.attackVariant === 2 ? 22 : 26
+      : this.action === 'roll'
+        ? 24
       : 42;
     if (!this.highEffects || !activeMotion || now - this.lastTrailAt < trailInterval) return;
     this.lastTrailAt = now;
@@ -324,14 +351,16 @@ export class StickFigureRig {
         mirroredPose.head.y + offsetY,
         15,
       );
-      const weapon = this.weaponLine(mirroredPose, this.action === 'attack' ? 45 : 26);
-      this.trail.lineStyle(Math.max(2, 7 - index), this.secondaryColor, alpha * 1.35)
-        .lineBetween(
-          weapon.start.x + offsetX,
-          weapon.start.y + offsetY,
-          weapon.tip.x + offsetX,
-          weapon.tip.y + offsetY,
-        );
+      if (this.weaponMode === 'blade') {
+        const weapon = this.weaponLine(mirroredPose, this.action === 'attack' ? 45 : 26);
+        this.trail.lineStyle(Math.max(2, 7 - index), this.secondaryColor, alpha * 1.35)
+          .lineBetween(
+            weapon.start.x + offsetX,
+            weapon.start.y + offsetY,
+            weapon.tip.x + offsetX,
+            weapon.tip.y + offsetY,
+          );
+      }
     });
     if (this.action === 'attack' && this.trailFrames.length > 1) {
       const currentWeapon = this.weaponLine(this.pose, 48);
@@ -493,6 +522,23 @@ export class StickFigureRig {
 
   private drawWeapon(pose: Pose, color: number, now: number): void {
     const hand = pose.rightHand;
+    if (this.weaponMode === 'none') return;
+    if (this.weaponMode === 'book') {
+      const float = Math.sin(now * .008) * 2;
+      const x = hand.x + 13;
+      const y = hand.y - 7 + float;
+      this.body.fillStyle(0x08111f, .98).fillRoundedRect(x - 17, y - 12, 34, 24, 4);
+      this.body.lineStyle(3, this.secondaryColor, .95).strokeRoundedRect(x - 17, y - 12, 34, 24, 4);
+      this.body.lineStyle(1, 0xffffff, .48).lineBetween(x, y - 10, x, y + 10);
+      this.body.lineStyle(1, color, .72)
+        .lineBetween(x - 13, y - 5, x - 3, y - 3)
+        .lineBetween(x + 3, y - 3, x + 13, y - 5)
+        .lineBetween(x - 13, y + 1, x - 4, y + 3)
+        .lineBetween(x + 4, y + 3, x + 13, y + 1);
+      this.accents.fillStyle(0xffffff, .86).fillCircle(x, y, 2);
+      this.accents.lineStyle(2, color, .18).strokeCircle(x, y, 20 + Math.sin(now * .012) * 2);
+      return;
+    }
     const weapon = this.weaponLine(pose, this.action === 'attack' ? 48 : 27);
     const angle = Math.atan2(weapon.tip.y - hand.y, weapon.tip.x - hand.x);
     const attackGlow = this.action === 'attack' ? 1 : 0.3;
@@ -886,6 +932,29 @@ export class StickFigureRig {
     const enter = smoothstep(progress / 0.22);
     const exit = progress > 0.78 ? smoothstep((progress - 0.78) / 0.22) : 0;
     return mixPose(mixPose(idlePose(), cast, enter), idlePose(), exit);
+  }
+
+  private rollPose(progress: number): Pose {
+    const angle = progress * Math.PI * 2;
+    const curl = withPose({
+      head: point(12 + Math.cos(angle) * 16, 8 + Math.sin(angle) * 18),
+      neck: point(2, 10),
+      chest: point(-5, 17),
+      hip: point(-14, 25),
+      leftShoulder: point(-3, 4),
+      rightShoulder: point(13, 14),
+      leftElbow: point(-24, 18),
+      leftHand: point(-12, 35),
+      rightElbow: point(28, 27),
+      rightHand: point(12, 39),
+      leftKnee: point(-30, 39),
+      leftFoot: point(-10, 52),
+      rightKnee: point(12, 45),
+      rightFoot: point(30, 35),
+    });
+    const enter = Math.min(1, progress / .16);
+    const exit = progress > .78 ? (progress - .78) / .22 : 0;
+    return mixPose(mixPose(idlePose(), curl, easeOutBack(enter, .45)), idlePose(), easeInOutCubic(exit));
   }
 
   private defeatPose(progress: number): Pose {

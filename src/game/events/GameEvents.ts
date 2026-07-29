@@ -8,6 +8,7 @@ export const GameEvents = {
   VOICE_COUNTDOWN: 'voice:countdown',
   VOICE_UTTERANCE: 'voice:utterance',
   VOICE_INTERPRETATION: 'voice:interpretation',
+  VOICE_INTERPRETATION_FAILED: 'voice:interpretation-failed',
   VOICE_CHANNEL: 'voice:channel',
   VOICE_COMMAND_SUCCESS: 'voice:command-success',
   VOICE_COMMAND_FAILED: 'voice:command-failed',

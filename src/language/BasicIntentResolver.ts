@@ -15,7 +15,7 @@ const rules: Array<{ words: string[]; intent: GameplayIntent; itemId?: string }>
   { words: ['stay', 'away'], intent: 'CAST_SKILL', itemId: 'push' },
 ];
 const sceneObjectIds = ['chair', 'bottle', 'box', 'cabinet', ...DAILY_OBJECT_IDS] as const;
-const openableIds = new Set(['cabinet', 'gate', 'fridge', 'window', 'door']);
+const openableIds = new Set(['cabinet', 'gate', 'fridge', 'window', 'door', 'lock']);
 const useVerbs = new Set(['ring', 'use', 'read', 'check', 'start', 'boil', 'cook', 'show', 'look', 'sit', 'eat', 'drink', 'set', 'heat']);
 const moveVerbs = new Set(['move', 'bring', 'take', 'carry', 'get', 'need', 'want', 'grab']);
 

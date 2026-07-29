@@ -49,6 +49,11 @@ const OBJECT_SPECS: Record<string, ObjectSpec> = {
   ticket: { emoji: '🎫', label: 'TICKET', color: 0xff81b2, width: 66, height: 66 },
   train: { emoji: '🚆', label: 'TRAIN', color: 0x68d7ef, width: 116, height: 78 },
   door: { emoji: '🚪', label: 'DOOR', color: 0xc58c5e, width: 78, height: 116, immovable: true },
+  lock: { emoji: '🔒', label: 'LOCK', color: 0xe1c66e, width: 62, height: 72 },
+  lever: { emoji: '🕹️', label: 'LEVER', color: 0x79cbea, width: 66, height: 78 },
+  altar: { emoji: '🪨', label: 'ALTAR', color: 0x90b387, width: 92, height: 76, immovable: true },
+  statue: { emoji: '🗿', label: 'STATUE', color: 0x92a794, width: 76, height: 106, immovable: true },
+  tablet: { emoji: '🪧', label: 'TABLET', color: 0x8fb696, width: 76, height: 96, immovable: true },
   seat: { emoji: '💺', label: 'SEAT', color: 0x789ee9, width: 72, height: 82 },
   bag: { emoji: '🎒', label: 'BAG', color: 0xef707d, width: 68, height: 76 },
   map: { emoji: '🗺️', label: 'MAP', color: 0x77dfb0, width: 80, height: 70 },
@@ -64,7 +69,7 @@ export interface ObjectPlacement {
 }
 
 const SOLID_PRIORITY = [
-  'gate', 'bridge', 'fridge', 'table', 'window', 'desk', 'door', 'cabinet',
+  'gate', 'bridge', 'fridge', 'table', 'window', 'desk', 'door', 'altar', 'statue', 'cabinet',
   'bamboo', 'lantern', 'light', 'lamp',
 ] as const;
 
@@ -142,6 +147,11 @@ const USE_MESSAGES: Record<string, string> = {
   ticket: 'Ticket checked · 车票有效',
   train: 'Train started · 列车启动',
   door: 'Door activated · 门已响应',
+  lock: 'Lock released · 石锁已经解除',
+  lever: 'Lever pulled · 浮岛机关启动',
+  altar: 'Altar awakened · 古代祭坛苏醒',
+  statue: 'Statue checked · 守卫雕像已检查',
+  tablet: 'Tablet read · 古代石碑已读取',
   seat: 'Seat used · 已就座',
   bag: 'Bag checked · 背包已检查',
   map: 'Map displayed · 地图已展开',

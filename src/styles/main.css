@@ -5,6 +5,306 @@ body { touch-action: none; overscroll-behavior: none; }
 #game-container { position: absolute; inset: 0; display: grid; place-items: center; }
 #game-container canvas { display: block; max-width: 100%; max-height: 100%; }
 #dom-overlay { position: absolute; inset: 0; pointer-events: none; }
+
+.booksmith-overlay {
+  --booksmith-cyan: #70f4dc;
+  --booksmith-gold: #ffd879;
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  color: #eef8ff;
+  font-family: "Noto Sans SC", "PingFang SC", Arial, sans-serif;
+  overflow: hidden;
+}
+
+.booksmith-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(105, 72, 169, .22), transparent 36%),
+    rgba(2, 5, 13, .82);
+  backdrop-filter: blur(8px) saturate(.8);
+  animation: booksmith-fade-in .2s ease-out both;
+}
+
+.booksmith-shell {
+  position: relative;
+  width: min(1120px, calc(100vw - 44px));
+  height: min(620px, calc(100vh - 32px));
+  min-height: 430px;
+  border: 1px solid rgba(127, 244, 222, .32);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(7, 13, 27, .95), rgba(13, 10, 31, .97));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .62), inset 0 0 50px rgba(97, 240, 212, .035);
+  overflow: hidden;
+  animation: booksmith-rise .28s cubic-bezier(.18, .78, .22, 1) both;
+}
+
+.booksmith-panel-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .17;
+  mix-blend-mode: screen;
+  filter: saturate(.8) contrast(1.08);
+  pointer-events: none;
+}
+
+.booksmith-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(3, 7, 17, .5) 0 29%, rgba(4, 9, 19, .89) 38% 100%);
+  pointer-events: none;
+}
+
+.booksmith-merchant {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  bottom: 18px;
+  width: 29%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.booksmith-merchant::before {
+  content: "";
+  position: absolute;
+  top: 28px;
+  width: min(255px, 90%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 221, 135, .36);
+  background: radial-gradient(circle, rgba(118, 91, 199, .22), rgba(4, 8, 18, .18) 62%, transparent 63%);
+  box-shadow: 0 0 48px rgba(125, 85, 214, .2);
+}
+
+.booksmith-merchant img {
+  position: absolute;
+  top: 10px;
+  z-index: 1;
+  width: min(320px, 112%);
+  height: 72%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 15px 22px rgba(0, 0, 0, .55));
+}
+
+.booksmith-merchant div { position: relative; z-index: 2; display: grid; gap: 4px; padding: 10px 18px 14px; }
+.booksmith-merchant small { color: rgba(169, 248, 232, .66); font: 700 9px/1 Arial; letter-spacing: 2.4px; }
+.booksmith-merchant strong { color: #fff1be; font-size: clamp(18px, 2vw, 27px); letter-spacing: .12em; }
+.booksmith-merchant em { color: rgba(223, 232, 244, .66); font-size: 11px; line-height: 1.6; font-style: normal; }
+
+.booksmith-header,
+.booksmith-tabs,
+.booksmith-content,
+.booksmith-footer {
+  position: absolute;
+  left: 32%;
+  right: 26px;
+  z-index: 2;
+}
+
+.booksmith-header {
+  top: 22px;
+  height: 65px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-right: 52px;
+}
+
+.booksmith-header small { color: rgba(140, 242, 221, .65); font: 700 8px/1.1 Arial; letter-spacing: 2px; }
+.booksmith-header h2 { margin: 7px 0 0; color: #f5fbff; font-size: 25px; line-height: 1; letter-spacing: .06em; }
+.booksmith-wallets { display: flex; gap: 7px; margin-top: 8px; }
+.booksmith-wallets span { padding: 7px 10px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 999px; background: rgba(6, 13, 27, .72); color: rgba(218, 229, 242, .72); font-size: 10px; white-space: nowrap; }
+.booksmith-wallets i { color: var(--booksmith-gold); font-style: normal; }
+.booksmith-wallets b { margin-left: 5px; color: #fff1b7; font-size: 12px; }
+.booksmith-close { position: absolute; top: -2px; right: 0; width: 36px; height: 36px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 50%; background: rgba(7, 13, 25, .76); color: #edf7ff; font-size: 24px; cursor: pointer; }
+
+.booksmith-tabs {
+  top: 90px;
+  height: 38px;
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid rgba(139, 195, 207, .13);
+}
+
+.booksmith-tabs button {
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(192, 207, 224, .6);
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.booksmith-tabs button.active { background: rgba(99, 240, 212, .11); color: var(--booksmith-cyan); box-shadow: inset 0 0 0 1px rgba(99, 240, 212, .24); }
+.booksmith-tabs button:hover { color: #ffffff; }
+
+.booksmith-content {
+  top: 137px;
+  bottom: 64px;
+  overflow: auto;
+  padding: 0 5px 6px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(105, 235, 211, .32) transparent;
+}
+
+.booksmith-intro { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 10px; }
+.booksmith-intro b { color: #eaf9ff; font-size: 13px; }
+.booksmith-intro span { color: rgba(190, 205, 223, .58); font-size: 10px; }
+.booksmith-product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.booksmith-card,
+.booksmith-rune-market article {
+  min-height: 72px;
+  display: grid;
+  grid-template-columns: 45px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid rgba(135, 169, 196, .16);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(15, 26, 45, .84), rgba(10, 15, 31, .72));
+}
+
+.booksmith-card.owned { opacity: .66; }
+.booksmith-card-icon { font-size: 30px; text-align: center; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
+.booksmith-card h3,
+.booksmith-upgrade-card h3,
+.booksmith-scroll-card h3 { margin: 0 0 4px; color: #f2f8ff; font-size: 12px; }
+.booksmith-card p,
+.booksmith-upgrade-card p,
+.booksmith-scroll-card p { margin: 0; color: rgba(190, 205, 222, .62); font-size: 9px; line-height: 1.4; }
+
+.booksmith-card button,
+.booksmith-upgrade-card button,
+.booksmith-rune-market button,
+.booksmith-scroll-card button {
+  min-width: 70px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(109, 242, 216, .35);
+  border-radius: 8px;
+  background: rgba(44, 145, 128, .17);
+  color: #bfffee;
+  font-weight: 700;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.booksmith-shell button:disabled { cursor: default; opacity: .42; filter: grayscale(.4); }
+.booksmith-shell button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.15); }
+.booksmith-upgrade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.booksmith-upgrade-card { min-height: 190px; padding: 17px; border: 1px solid rgba(137, 170, 201, .18); border-radius: 15px; background: linear-gradient(155deg, rgba(17, 30, 51, .87), rgba(10, 13, 29, .75)); }
+.booksmith-upgrade-card > small { color: rgba(112, 244, 220, .62); font: 700 8px/1 Arial; letter-spacing: 1.7px; }
+.booksmith-upgrade-card h3 { margin-top: 15px; font-size: 17px; }
+.booksmith-upgrade-card p { min-height: 36px; font-size: 10px; }
+.booksmith-upgrade-card button { width: 100%; margin-top: 18px; }
+.booksmith-levels { display: flex; gap: 5px; margin-top: 19px; }
+.booksmith-levels i { flex: 1; height: 5px; border-radius: 99px; background: rgba(159, 177, 198, .14); }
+.booksmith-levels i.filled { background: linear-gradient(90deg, #59dcbf, #ffdf88); box-shadow: 0 0 8px rgba(103, 240, 212, .3); }
+
+.booksmith-formula-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.booksmith-formula-card { display: grid; gap: 5px; padding: 8px; border: 1px solid rgba(135, 169, 196, .15); border-radius: 10px; background: rgba(12, 20, 37, .78); }
+.booksmith-formula-card small { color: rgba(255, 222, 133, .7); font: 700 8px/1 Arial; letter-spacing: 1px; }
+.booksmith-formula-card select { width: 100%; height: 28px; border: 1px solid rgba(123, 166, 188, .18); border-radius: 6px; background: #0a1322; color: #dfeaf6; font-size: 9px; outline: none; }
+.booksmith-formula-card select:focus { border-color: var(--booksmith-cyan); }
+.booksmith-rune-market { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+.booksmith-rune-market article { min-height: 52px; grid-template-columns: 1fr auto; }
+.booksmith-rune-market div { display: grid; gap: 3px; }
+.booksmith-rune-market b { color: #f3f8ff; font-size: 11px; }
+.booksmith-rune-market span { color: rgba(190, 205, 222, .58); font-size: 9px; }
+
+.booksmith-scroll-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.booksmith-scroll-card { position: relative; min-height: 220px; display: flex; flex-direction: column; align-items: center; padding: 14px 11px; text-align: center; border: 1px solid rgba(128, 158, 194, .17); border-radius: 15px; background: linear-gradient(180deg, rgba(21, 29, 51, .86), rgba(9, 13, 27, .78)); }
+.booksmith-scroll-card > span { margin: 13px 0 18px; color: #aaf9ec; font-size: 37px; text-shadow: 0 0 18px rgba(99, 240, 212, .45); }
+.booksmith-scroll-card > small { position: absolute; right: 11px; top: 10px; color: #ffe394; font: 700 10px/1 Arial; }
+.booksmith-scroll-card p { flex: 1; }
+.booksmith-scroll-card button { width: 100%; }
+
+.booksmith-footer {
+  bottom: 18px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-top: 1px solid rgba(126, 157, 184, .12);
+  color: #bcfff1;
+  font-size: 10px;
+}
+.booksmith-footer small { color: rgba(184, 200, 219, .46); font-size: 8px; }
+
+@keyframes booksmith-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes booksmith-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 920px), (max-height: 520px) {
+  .booksmith-shell { width: calc(100vw - 16px); height: calc(100vh - 12px); min-height: 0; border-radius: 14px; }
+  .booksmith-merchant { left: 5px; top: 5px; bottom: 5px; width: 25%; }
+  .booksmith-merchant img { top: 0; width: 118%; height: 68%; }
+  .booksmith-merchant::before { top: 8px; width: 92%; }
+  .booksmith-merchant em { display: none; }
+  .booksmith-merchant strong { font-size: 16px; }
+  .booksmith-header,
+  .booksmith-tabs,
+  .booksmith-content,
+  .booksmith-footer { left: 26%; right: 11px; }
+  .booksmith-header { top: 10px; height: 47px; padding-right: 36px; }
+  .booksmith-header h2 { margin-top: 4px; font-size: 18px; }
+  .booksmith-header small { font-size: 6px; }
+  .booksmith-close { width: 29px; height: 29px; font-size: 19px; }
+  .booksmith-wallets { margin-top: 2px; }
+  .booksmith-wallets span { padding: 5px 7px; font-size: 8px; }
+  .booksmith-wallets b { font-size: 9px; }
+  .booksmith-tabs { top: 59px; height: 34px; }
+  .booksmith-tabs button { min-height: 30px; flex: 1; padding: 0 5px; font-size: 9px; }
+  .booksmith-content { top: 98px; bottom: 42px; }
+  .booksmith-intro { margin: 0 0 7px; }
+  .booksmith-intro b { font-size: 10px; }
+  .booksmith-intro span { font-size: 8px; }
+  .booksmith-card { min-height: 55px; grid-template-columns: 31px 1fr auto; padding: 5px 6px; }
+  .booksmith-card-icon { font-size: 22px; }
+  .booksmith-card h3 { font-size: 9px; }
+  .booksmith-card p { font-size: 7px; }
+  .booksmith-card button,
+  .booksmith-upgrade-card button,
+  .booksmith-rune-market button,
+  .booksmith-scroll-card button { min-width: 56px; height: 27px; padding: 0 6px; font-size: 8px; }
+  .booksmith-upgrade-card { min-height: 138px; padding: 9px; }
+  .booksmith-upgrade-card h3 { margin-top: 8px; font-size: 12px; }
+  .booksmith-upgrade-card p { min-height: 26px; font-size: 8px; }
+  .booksmith-upgrade-card button { margin-top: 9px; }
+  .booksmith-levels { margin-top: 8px; }
+  .booksmith-formula-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .booksmith-formula-card { padding: 5px; }
+  .booksmith-formula-card select { height: 24px; font-size: 7px; }
+  .booksmith-rune-market { gap: 4px; margin-top: 5px; }
+  .booksmith-rune-market article { min-height: 39px; padding: 5px 7px; }
+  .booksmith-rune-market b { font-size: 8px; }
+  .booksmith-rune-market span { font-size: 7px; }
+  .booksmith-scroll-card { min-height: 140px; padding: 6px; }
+  .booksmith-scroll-card > span { margin: 5px 0 7px; font-size: 25px; }
+  .booksmith-scroll-card h3 { font-size: 9px; }
+  .booksmith-scroll-card p { font-size: 7px; }
+  .booksmith-footer { bottom: 5px; height: 29px; font-size: 8px; }
+  .booksmith-footer small { display: none; }
+}
 .voice-overlay { position: absolute; right: max(42px, env(safe-area-inset-right)); bottom: max(38px, env(safe-area-inset-bottom)); width: min(620px, calc(100vw - 440px)); padding: 15px 18px 14px; border: 1px solid #334263; border-radius: 14px; background: rgba(9, 13, 25, .94); box-shadow: 0 18px 60px rgba(0,0,0,.35); pointer-events: auto; }
 .voice-overlay label { display: block; margin-bottom: 8px; color: #8f9bb8; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .voice-row { display: flex; gap: 10px; }
@@ -102,6 +402,22 @@ body { touch-action: none; overscroll-behavior: none; }
   overflow: hidden;
   pointer-events: none;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.voice-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.voice-command-ui button:focus-visible,
+.voice-command-ui input:focus-visible {
+  outline: 2px solid var(--voice-accent);
+  outline-offset: 3px;
 }
 
 .training-voice-ui .lesson-peek,
