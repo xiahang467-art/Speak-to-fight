@@ -6,13 +6,15 @@ const port = Number(process.env.API_PORT ?? 8787);
 const apiKey = process.env.OPENAI_API_KEY?.trim();
 const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173').split(',').map((value) => value.trim()));
 const hits = new Map<string, { count: number; resetAt: number }>();
-const intents = ['SUMMON_EQUIPMENT','MOVE_OBJECT','THROW_OBJECT','OPEN_OBJECT','TURN_LIGHT_OFF','CAST_SKILL','SUMMON_WRONG_ITEM','USE_OBJECT','UNKNOWN'] as const;
+const intents = ['SUMMON_EQUIPMENT','MOVE_OBJECT','THROW_OBJECT','OPEN_OBJECT','TURN_LIGHT_OFF','CAST_SKILL','SUMMON_WRONG_ITEM','USE_OBJECT','PLACE_MODULE','REPAIR_MODULE','UPGRADE_MODULE','REMOVE_MODULE','START_WAVE','UNKNOWN'] as const;
 const items = [
+  'wood','stone','iron',
   'shield','sword','chair','bottle','box','cabinet','light','help','heal','push',
   'ship','dictionary','bed','heel','eyes','desert','lantern','bell','gate','charm',
   'bamboo','leaf','umbrella','bridge','noodles','coin','basket','cup','plate',
   'spoon','pan','kettle','fridge','apple','table','book','lamp','computer','phone',
   'clock','window','desk','ticket','train','door','seat','bag','map',
+  'lock','lever','altar','statue','tablet',
 ] as const;
 const targets = ['player','enemy', ...items] as const;
 const directions = ['left','right','up','down'] as const;
@@ -40,6 +42,7 @@ function validateModelInterpretation(value: unknown, expectedId: string): Record
     if (typeof value.detectedMistake.targetWord !== 'string' || typeof value.detectedMistake.spokenWord !== 'string' || !isAllowed(value.detectedMistake.type, mistakeTypes)) return;
   }
   if (value.intent === 'USE_OBJECT' && !isAllowed(value.itemId, items)) return;
+  if (['PLACE_MODULE','REPAIR_MODULE','UPGRADE_MODULE','REMOVE_MODULE'].includes(value.intent as string) && !isAllowed(value.itemId, items)) return;
   return value;
 }
 
@@ -101,11 +104,11 @@ app.post('/api/voice/interpret', express.json({ limit: '8kb' }), async (req, res
     },
   };
   try {
-    const upstream = await fetch('https://api.openai.com/v1/responses', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: process.env.OPENAI_INTENT_MODEL ?? 'gpt-5.4-mini', reasoning: { effort: 'none' }, tools: [], input: [{ role: 'system', content: `Interpret English speech as exactly one allowed game intent: ${intents.join(', ')}. Object and target identifiers must come from the supplied JSON Schema. Keep naturalText concise, never invent unavailable actions, and return the same utteranceId. USE_OBJECT requires a valid itemId; targetEntityId cannot substitute for it.` }, { role: 'user', content: JSON.stringify({ utteranceId, text, context: req.body?.context ?? {} }) }], text: { format: { type: 'json_schema', name: 'voice_interpretation', strict: true, schema } } }) });
+    const upstream = await fetch('https://api.openai.com/v1/responses', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: process.env.OPENAI_INTENT_MODEL ?? 'gpt-5.4-mini', reasoning: { effort: 'none' }, tools: [], input: [{ role: 'system', content: `Interpret English speech as exactly one allowed game intent: ${intents.join(', ')}. For tower defense, map natural requests to PLACE_MODULE, REPAIR_MODULE, UPGRADE_MODULE, REMOVE_MODULE, or START_WAVE only when the supplied context explicitly allows that action and module. Object and target identifiers must come from the supplied JSON Schema. Keep naturalText concise, never invent unavailable actions, and return the same utteranceId. USE_OBJECT and module actions require a valid itemId; targetEntityId cannot substitute for it.` }, { role: 'user', content: JSON.stringify({ utteranceId, text, context: req.body?.context ?? {} }) }], text: { format: { type: 'json_schema', name: 'voice_interpretation', strict: true, schema } } }) });
     const data = await upstream.json() as { output_text?: string; output?: Array<{ content?: Array<{ type?: string; text?: string }> }> };
     const outputText = data.output_text ?? data.output?.flatMap((item) => item.content ?? []).find((item) => item.type === 'output_text')?.text;
     if (!upstream.ok || !outputText) { res.status(upstream.status || 502).json({ error: 'interpretation_failed' }); return; }
-    const interpretation = validateModelInterpretation(JSON.parse(outputText), utteranceId);
+      const interpretation = validateModelInterpretation(JSON.parse(outputText), utteranceId);
     if (!interpretation) { res.status(502).json({ error: 'invalid_model_output' }); return; }
     res.json(interpretation);
   } catch { res.status(502).json({ error: 'interpretation_upstream_failed' }); }

@@ -18,7 +18,7 @@ const rules: IntentRule[] = [
   { intent: 'CAST_SKILL', itemId: 'push', keywordGroups: [['stay', 'away'], ['move', 'back'], ['stop', 'attacking']] },
 ];
 const sceneObjectIds = ['chair', 'bottle', 'box', 'cabinet', ...DAILY_OBJECT_IDS] as const;
-const openableIds = new Set(['cabinet', 'gate', 'fridge', 'window', 'door']);
+const openableIds = new Set(['cabinet', 'gate', 'fridge', 'window', 'door', 'lock']);
 const useVerbGroups = [
   ['ring'], ['use'], ['read'], ['check'], ['start'], ['boil'], ['cook'], ['show'],
   ['look'], ['sit'], ['eat'], ['drink'], ['set'], ['heat'], ['turn', 'on'],

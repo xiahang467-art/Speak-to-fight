@@ -46,7 +46,7 @@ describe('home save migration', () => {
     expect(migrated.autosavedAt).toBe(0);
   });
 
-  it('upgrades a legacy game save to version 6 with a valid home state', () => {
+  it('upgrades a legacy game save to version 9 with booksmith defaults and a valid home state', () => {
     const values = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => values.get(key) ?? null,
@@ -59,10 +59,49 @@ describe('home save migration', () => {
       settings: { musicVolume: .4 },
     }));
     const migrated = SaveManager.load();
-    expect(migrated.saveVersion).toBe(6);
+    expect(migrated.saveVersion).toBe(9);
     expect(migrated.player.level).toBe(4);
     expect(migrated.home).toEqual(createDefaultHomeState());
     expect(migrated.unlockedSkills).toContain('help');
+    expect(migrated.rogue.completedRuns).toBe(0);
+    expect(migrated.defense.selectedLoadout).toHaveLength(8);
+    expect(migrated.defense.formulas).toHaveLength(8);
+    expect(migrated.booksmith).toMatchObject({ vitalityLevel: 0, manaPoolLevel: 0, manaRegenLevel: 0, unlockedRunes: [] });
+  });
+
+  it('migrates the retired food block to the stone block in loadouts and active runs', () => {
+    const values = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    });
+    values.set('speak-to-fight:save', JSON.stringify({
+      saveVersion: 8,
+      defense: {
+        bestWave: 1,
+        wins: 0,
+        totalKills: 0,
+        unlockedModules: ['wood', 'food', 'iron', 'shield'],
+        selectedLoadout: ['wood', 'food', 'iron', 'shield'],
+      },
+      activeDefenseRun: {
+        schemaVersion: 1,
+        seed: 'material-migration',
+        wave: 1,
+        phase: 'preparation',
+        coreHealth: 1200,
+        ink: 200,
+        playerHealth: 100,
+        selectedLoadout: ['wood', 'food', 'iron'],
+        modules: [{ instanceId: 'legacy-food', moduleId: 'food', gridX: 10, gridY: 0, level: 1, health: 80, investedInk: 9 }],
+      },
+    }));
+    const migrated = SaveManager.load();
+    expect(migrated.defense.selectedLoadout).toContain('stone');
+    expect(migrated.defense.selectedLoadout).not.toContain('food');
+    expect(migrated.activeDefenseRun?.selectedLoadout).toContain('stone');
+    expect(migrated.activeDefenseRun?.modules[0].moduleId).toBe('stone');
+    expect(migrated.activeDefenseRun?.scrolls).toEqual({ mana: 0, repair: 0, ward: 0, revive: 0 });
   });
 });
 

@@ -1,0 +1,353 @@
+[
+  {
+    "name": "platform_large_left_01",
+    "file": "Sprites/platform_large_left_01.png",
+    "size_px": [
+      404,
+      224
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "platform_large_middle_01",
+    "file": "Sprites/platform_large_middle_01.png",
+    "size_px": [
+      488,
+      177
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "platform_large_right_01",
+    "file": "Sprites/platform_large_right_01.png",
+    "size_px": [
+      328,
+      197
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "platform_small_01",
+    "file": "Sprites/platform_small_01.png",
+    "size_px": [
+      105,
+      129
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "platform_medium_01",
+    "file": "Sprites/platform_medium_01.png",
+    "size_px": [
+      232,
+      152
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "platform_medium_02",
+    "file": "Sprites/platform_medium_02.png",
+    "size_px": [
+      330,
+      151
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "platform_long_01",
+    "file": "Sprites/platform_long_01.png",
+    "size_px": [
+      428,
+      148
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "cliff_corner_left_01",
+    "file": "Sprites/cliff_corner_left_01.png",
+    "size_px": [
+      239,
+      224
+    ],
+    "category": "cliff"
+  },
+  {
+    "name": "cliff_pillar_left_01",
+    "file": "Sprites/cliff_pillar_left_01.png",
+    "size_px": [
+      130,
+      205
+    ],
+    "category": "cliff"
+  },
+  {
+    "name": "cliff_pillar_center_01",
+    "file": "Sprites/cliff_pillar_center_01.png",
+    "size_px": [
+      149,
+      199
+    ],
+    "category": "cliff"
+  },
+  {
+    "name": "cliff_pillar_right_01",
+    "file": "Sprites/cliff_pillar_right_01.png",
+    "size_px": [
+      147,
+      198
+    ],
+    "category": "cliff"
+  },
+  {
+    "name": "platform_stone_long_01",
+    "file": "Sprites/platform_stone_long_01.png",
+    "size_px": [
+      381,
+      174
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "ground_square_01",
+    "file": "Sprites/ground_square_01.png",
+    "size_px": [
+      178,
+      175
+    ],
+    "category": "ground"
+  },
+  {
+    "name": "ground_square_02",
+    "file": "Sprites/ground_square_02.png",
+    "size_px": [
+      175,
+      172
+    ],
+    "category": "ground"
+  },
+  {
+    "name": "ground_square_03",
+    "file": "Sprites/ground_square_03.png",
+    "size_px": [
+      173,
+      172
+    ],
+    "category": "ground"
+  },
+  {
+    "name": "slope_up_left_01",
+    "file": "Sprites/slope_up_left_01.png",
+    "size_px": [
+      187,
+      158
+    ],
+    "category": "slope"
+  },
+  {
+    "name": "slope_up_right_01",
+    "file": "Sprites/slope_up_right_01.png",
+    "size_px": [
+      191,
+      160
+    ],
+    "category": "slope"
+  },
+  {
+    "name": "platform_micro_01",
+    "file": "Sprites/platform_micro_01.png",
+    "size_px": [
+      100,
+      108
+    ],
+    "category": "platform"
+  },
+  {
+    "name": "decor_grass_01",
+    "file": "Sprites/decor_grass_01.png",
+    "size_px": [
+      98,
+      73
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_grass_flower_yellow_01",
+    "file": "Sprites/decor_grass_flower_yellow_01.png",
+    "size_px": [
+      111,
+      81
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_flower_yellow_01",
+    "file": "Sprites/decor_flower_yellow_01.png",
+    "size_px": [
+      75,
+      67
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_flower_white_01",
+    "file": "Sprites/decor_flower_white_01.png",
+    "size_px": [
+      69,
+      72
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_flower_pink_01",
+    "file": "Sprites/decor_flower_pink_01.png",
+    "size_px": [
+      64,
+      59
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_flower_blue_01",
+    "file": "Sprites/decor_flower_blue_01.png",
+    "size_px": [
+      60,
+      74
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_bush_01",
+    "file": "Sprites/decor_bush_01.png",
+    "size_px": [
+      91,
+      73
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_vine_curled_01",
+    "file": "Sprites/decor_vine_curled_01.png",
+    "size_px": [
+      57,
+      92
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_vine_tall_01",
+    "file": "Sprites/decor_vine_tall_01.png",
+    "size_px": [
+      60,
+      146
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_vine_tall_02",
+    "file": "Sprites/decor_vine_tall_02.png",
+    "size_px": [
+      80,
+      147
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_leaf_01",
+    "file": "Sprites/decor_leaf_01.png",
+    "size_px": [
+      43,
+      62
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_rock_grass_01",
+    "file": "Sprites/decor_rock_grass_01.png",
+    "size_px": [
+      112,
+      81
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "ground_low_01",
+    "file": "Sprites/ground_low_01.png",
+    "size_px": [
+      160,
+      115
+    ],
+    "category": "ground"
+  },
+  {
+    "name": "ground_block_01",
+    "file": "Sprites/ground_block_01.png",
+    "size_px": [
+      109,
+      117
+    ],
+    "category": "ground"
+  },
+  {
+    "name": "ground_low_02",
+    "file": "Sprites/ground_low_02.png",
+    "size_px": [
+      166,
+      117
+    ],
+    "category": "ground"
+  },
+  {
+    "name": "ground_block_02",
+    "file": "Sprites/ground_block_02.png",
+    "size_px": [
+      101,
+      116
+    ],
+    "category": "ground"
+  },
+  {
+    "name": "decor_pebbles_01",
+    "file": "Sprites/decor_pebbles_01.png",
+    "size_px": [
+      90,
+      112
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_pebbles_02",
+    "file": "Sprites/decor_pebbles_02.png",
+    "size_px": [
+      38,
+      110
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_rock_01",
+    "file": "Sprites/decor_rock_01.png",
+    "size_px": [
+      56,
+      120
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_rocks_02",
+    "file": "Sprites/decor_rocks_02.png",
+    "size_px": [
+      84,
+      117
+    ],
+    "category": "decor"
+  },
+  {
+    "name": "decor_stone_stack_01",
+    "file": "Sprites/decor_stone_stack_01.png",
+    "size_px": [
+      133,
+      119
+    ],
+    "category": "decor"
+  }
+]

@@ -1,20 +1,12 @@
 import Phaser from 'phaser';
-import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
-import { HomeScene } from './scenes/HomeScene';
 import { MainMenuScene } from './scenes/MainMenuScene';
 import { PreloadScene } from './scenes/PreloadScene';
-import { RestaurantScene } from './scenes/RestaurantScene';
-import { BattlePrepareScene } from './scenes/BattlePrepareScene';
-import { ResultScene } from './scenes/ResultScene';
-import { TrainingScene } from './scenes/TrainingScene';
 import { SettingsScene } from './scenes/SettingsScene';
-import { ModeSelectScene } from './scenes/ModeSelectScene';
-import { CommandBlockPrepareScene } from './scenes/CommandBlockPrepareScene';
-import { CommandBlockScene } from './scenes/CommandBlockScene';
-import { CommandBlockResultScene } from './scenes/CommandBlockResultScene';
-import { HospitalScene } from './scenes/HospitalScene';
-import { BookshelfScene } from './scenes/BookshelfScene';
+import { DefenseScene } from './scenes/DefenseScene';
+import { DefenseLoadoutScene } from './scenes/DefenseLoadoutScene';
+import { LearningArchiveScene } from './scenes/LearningArchiveScene';
+import { DefenseResultScene } from './scenes/DefenseResultScene';
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -30,19 +22,11 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     BootScene,
     PreloadScene,
     MainMenuScene,
-    HomeScene,
-    HospitalScene,
-    BookshelfScene,
-    RestaurantScene,
-    TrainingScene,
     SettingsScene,
-    ModeSelectScene,
-    BattlePrepareScene,
-    BattleScene,
-    ResultScene,
-    CommandBlockPrepareScene,
-    CommandBlockScene,
-    CommandBlockResultScene,
+    DefenseLoadoutScene,
+    LearningArchiveScene,
+    DefenseScene,
+    DefenseResultScene,
   ],
   input: { gamepad: true },
   scale: {

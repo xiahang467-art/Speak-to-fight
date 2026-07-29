@@ -42,7 +42,7 @@ export class BrowserSpeechProvider implements SpeechProvider {
     this.onPartial = options.onPartial;
     this.startedAt = performance.now(); this.settled = false;
     this.recognition = new Recognition();
-    Object.assign(this.recognition, { lang: this.language, continuous: false, interimResults: true, maxAlternatives: 3 });
+    Object.assign(this.recognition, { lang: this.language, continuous: true, interimResults: true, maxAlternatives: 3 });
     this.resultPromise = new Promise((resolve, reject) => { this.resolveResult = resolve; this.rejectResult = reject; });
     this.recognition.onresult = (event) => this.handleResult(event);
     this.recognition.onerror = (event) => this.finishError(this.toReadableError(event.error));
@@ -69,6 +69,7 @@ export class BrowserSpeechProvider implements SpeechProvider {
     if (first.isFinal === false) { this.onPartial?.(best.transcript.trim()); return; }
     this.settled = true;
     this.resolveResult?.({ transcript: best.transcript.trim(), alternatives: alternatives.slice(1).map((item) => item.transcript.trim()), confidence: Number.isFinite(best.confidence) ? best.confidence : null, language: this.language, durationMs: Math.round(performance.now() - this.startedAt), provider: 'browser' });
+    this.recognition?.stop();
     this.cleanup();
   }
 
