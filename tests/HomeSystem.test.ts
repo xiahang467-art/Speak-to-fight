@@ -46,7 +46,7 @@ describe('home save migration', () => {
     expect(migrated.autosavedAt).toBe(0);
   });
 
-  it('upgrades a legacy game save to version 6 with a valid home state', () => {
+  it('upgrades a legacy game save to version 7 with a valid home state', () => {
     const values = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => values.get(key) ?? null,
@@ -59,7 +59,7 @@ describe('home save migration', () => {
       settings: { musicVolume: .4 },
     }));
     const migrated = SaveManager.load();
-    expect(migrated.saveVersion).toBe(6);
+    expect(migrated.saveVersion).toBe(7);
     expect(migrated.player.level).toBe(4);
     expect(migrated.home).toEqual(createDefaultHomeState());
     expect(migrated.unlockedSkills).toContain('help');

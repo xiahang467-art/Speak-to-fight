@@ -30,6 +30,8 @@ export interface VoiceOverlayOptions {
   placeholder?: string;
 }
 
+const INTERPRETATION_ENABLED_MODES = new Set<string>(['battle', 'training', 'tower-defense']);
+
 const failureCopy: Record<string, string> = {
   'not-in-lesson': '不在本局言灵词库 · 展开「本局言灵」查看',
   'not-equipped': '言灵尚未装备 · 下一局可在战前配置',
@@ -47,16 +49,20 @@ export class VoiceOverlay {
   private readonly root: HTMLElement;
   private readonly controller: VoiceInputController;
   private readonly audio = new AudioManager();
-  private readonly mode: 'battle' | 'training' | 'command-block';
+  private readonly mode: 'battle' | 'training' | 'command-block' | 'tower-defense';
   private latestId = '';
   private clearId?: number;
 
-  constructor(mode: 'battle' | 'training' | 'command-block' = 'battle', options: VoiceOverlayOptions = {}) {
+  constructor(mode: 'battle' | 'training' | 'command-block' | 'tower-defense' = 'battle', options: VoiceOverlayOptions = {}) {
     const host = document.querySelector<HTMLElement>('#dom-overlay');
     if (!host) throw new Error('无法找到 DOM 覆盖层 #dom-overlay');
     const arena = getArena(SaveManager.load().selectedArenaId);
     this.mode = mode;
-    this.controller = new VoiceInputController({ interpret: mode !== 'command-block' });
+    // Explicit allowlist (not "everything except command-block") so a future mode
+    // defaults to AI interpretation OFF and has to deliberately opt in — the
+    // previous negative-gate form silently excluded tower-defense too until this
+    // was caught (see project plan notes on this exact landmine).
+    this.controller = new VoiceInputController({ interpret: INTERPRETATION_ENABLED_MODES.has(mode) });
     const dictionary = options.dictionary ?? arena.lesson.words.map((entry) => ({
       word: entry.english,
       chinese: entry.chinese,

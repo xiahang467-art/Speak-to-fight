@@ -1,18 +1,12 @@
 import type { AIInterpretation } from './VoiceTypes';
 import type { GameplayIntent } from '../language/GameplayCommand';
+import { GAME_INTENTS, GAME_ITEM_IDS, GAME_TARGET_IDS, GAME_DIRECTIONS, MISTAKE_TYPES } from '../language/VoiceVocabulary';
 
-const allowedIntents = new Set<string>(['SUMMON_EQUIPMENT','MOVE_OBJECT','THROW_OBJECT','OPEN_OBJECT','TURN_LIGHT_OFF','CAST_SKILL','SUMMON_WRONG_ITEM','USE_OBJECT','UNKNOWN']);
-const objectIds = [
-  'shield','sword','chair','bottle','box','cabinet','light','help','heal','push',
-  'ship','dictionary','bed','heel','eyes','desert','lantern','bell','gate','charm',
-  'bamboo','leaf','umbrella','bridge','noodles','coin','basket','cup','plate',
-  'spoon','pan','kettle','fridge','apple','table','book','lamp','computer','phone',
-  'clock','window','desk','ticket','train','door','seat','bag','map',
-] as const;
-const allowedItems = new Set<string>(objectIds);
-const allowedTargets = new Set<string>(['player','enemy', ...objectIds]);
-const allowedDirections = new Set(['left','right','up','down']);
-const allowedMistakeTypes = new Set(['confusable','grammar','missing_slot']);
+const allowedIntents = new Set<string>(GAME_INTENTS);
+const allowedItems = new Set<string>(GAME_ITEM_IDS);
+const allowedTargets = new Set<string>(GAME_TARGET_IDS);
+const allowedDirections = new Set<string>(GAME_DIRECTIONS);
+const allowedMistakeTypes = new Set<string>(MISTAKE_TYPES);
 const interpretationKeys = new Set(['utteranceId','naturalText','intent','itemId','targetEntityId','direction','confidence','detectedMistake','explanationZh']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {

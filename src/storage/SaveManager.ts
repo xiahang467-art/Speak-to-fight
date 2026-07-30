@@ -2,7 +2,7 @@ import type { ArenaId } from '../game/arena/BattleContent';
 import { createDefaultHomeState, migrateHomeState, type HomeSaveState } from '../home/HomeSave';
 
 export interface GameSave {
-  saveVersion: 2 | 3 | 4 | 5 | 6;
+  saveVersion: 2 | 3 | 4 | 5 | 6 | 7;
   player: { level: number; coins: number; englishXp: number; hunger: number; thirst: number; maxHealth: number; maxStamina: number; skillSlots: number; };
   vocabularyMastery: Record<string, number>;
   sentenceMastery: Record<string, number>;
@@ -15,12 +15,17 @@ export interface GameSave {
     clearedArenas: ArenaId[];
     perfectArenas: ArenaId[];
   };
+  towerDefense: {
+    bestWavesCleared: number;
+    runsWon: number;
+    totalStructuresBuilt: number;
+  };
   home: HomeSaveState;
   settings: { musicVolume: number; soundVolume: number; language: string; tutorialSeen: boolean; hapticsEnabled?: boolean; effectsQuality?: 'high' | 'low'; };
 }
 
 const SAVE_KEY = 'speak-to-fight:save';
-const defaultSave = (): GameSave => ({ saveVersion: 6, player: { level: 1, coins: 50, englishXp: 0, hunger: 82, thirst: 74, maxHealth: 100, maxStamina: 100, skillSlots: 3 }, vocabularyMastery: {}, sentenceMastery: {}, unlockedSkills: ['shield', 'sword', 'heal', 'push', 'help'], equippedSkills: ['shield', 'sword', 'heal'], selectedArenaId: 'neon-shrine', commandBlock: { bestScore: 0, bestCombo: 0, clearedArenas: [], perfectArenas: [] }, home: createDefaultHomeState(), settings: { musicVolume: 0.7, soundVolume: 0.8, language: 'zh-CN', tutorialSeen: false, hapticsEnabled: true, effectsQuality: 'high' } });
+const defaultSave = (): GameSave => ({ saveVersion: 7, player: { level: 1, coins: 50, englishXp: 0, hunger: 82, thirst: 74, maxHealth: 100, maxStamina: 100, skillSlots: 3 }, vocabularyMastery: {}, sentenceMastery: {}, unlockedSkills: ['shield', 'sword', 'heal', 'push', 'help'], equippedSkills: ['shield', 'sword', 'heal'], selectedArenaId: 'neon-shrine', commandBlock: { bestScore: 0, bestCombo: 0, clearedArenas: [], perfectArenas: [] }, towerDefense: { bestWavesCleared: 0, runsWon: 0, totalStructuresBuilt: 0 }, home: createDefaultHomeState(), settings: { musicVolume: 0.7, soundVolume: 0.8, language: 'zh-CN', tutorialSeen: false, hapticsEnabled: true, effectsQuality: 'high' } });
 
 export class SaveManager {
   static load(): GameSave {
@@ -54,7 +59,15 @@ export class SaveManager {
       clearedArenas: validArenaList(storedCommandBlock.clearedArenas),
       perfectArenas: validArenaList(storedCommandBlock.perfectArenas),
     };
-    return { ...defaults, ...value, saveVersion: 6, selectedArenaId, player: { ...defaults.player, ...player }, vocabularyMastery: this.record(value.vocabularyMastery), sentenceMastery: this.record(value.sentenceMastery), unlockedSkills, equippedSkills: Array.isArray(value.equippedSkills) ? value.equippedSkills.filter((item): item is string => typeof item === 'string') : defaults.equippedSkills, commandBlock, home: migrateHomeState(value.home), settings: { ...defaults.settings, ...(value.settings && typeof value.settings === 'object' ? value.settings : {}) } };
+    const storedTowerDefense = value.towerDefense && typeof value.towerDefense === 'object'
+      ? value.towerDefense as Record<string, unknown>
+      : {};
+    const towerDefense = {
+      bestWavesCleared: typeof storedTowerDefense.bestWavesCleared === 'number' ? Math.max(0, Math.round(storedTowerDefense.bestWavesCleared)) : 0,
+      runsWon: typeof storedTowerDefense.runsWon === 'number' ? Math.max(0, Math.round(storedTowerDefense.runsWon)) : 0,
+      totalStructuresBuilt: typeof storedTowerDefense.totalStructuresBuilt === 'number' ? Math.max(0, Math.round(storedTowerDefense.totalStructuresBuilt)) : 0,
+    };
+    return { ...defaults, ...value, saveVersion: 7, selectedArenaId, player: { ...defaults.player, ...player }, vocabularyMastery: this.record(value.vocabularyMastery), sentenceMastery: this.record(value.sentenceMastery), unlockedSkills, equippedSkills: Array.isArray(value.equippedSkills) ? value.equippedSkills.filter((item): item is string => typeof item === 'string') : defaults.equippedSkills, commandBlock, towerDefense, home: migrateHomeState(value.home), settings: { ...defaults.settings, ...(value.settings && typeof value.settings === 'object' ? value.settings : {}) } };
   }
   private static record(value: unknown): Record<string, number> { if (!value || typeof value !== 'object') return {}; return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === 'number')); }
 }

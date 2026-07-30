@@ -1,22 +1,17 @@
 import cors from 'cors';
 import express from 'express';
+import { GAME_INTENTS, GAME_ITEM_IDS, GAME_TARGET_IDS, GAME_DIRECTIONS, MISTAKE_TYPES } from '../src/language/VoiceVocabulary';
 
 const app = express();
 const port = Number(process.env.API_PORT ?? 8787);
 const apiKey = process.env.OPENAI_API_KEY?.trim();
 const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173').split(',').map((value) => value.trim()));
 const hits = new Map<string, { count: number; resetAt: number }>();
-const intents = ['SUMMON_EQUIPMENT','MOVE_OBJECT','THROW_OBJECT','OPEN_OBJECT','TURN_LIGHT_OFF','CAST_SKILL','SUMMON_WRONG_ITEM','USE_OBJECT','UNKNOWN'] as const;
-const items = [
-  'shield','sword','chair','bottle','box','cabinet','light','help','heal','push',
-  'ship','dictionary','bed','heel','eyes','desert','lantern','bell','gate','charm',
-  'bamboo','leaf','umbrella','bridge','noodles','coin','basket','cup','plate',
-  'spoon','pan','kettle','fridge','apple','table','book','lamp','computer','phone',
-  'clock','window','desk','ticket','train','door','seat','bag','map',
-] as const;
-const targets = ['player','enemy', ...items] as const;
-const directions = ['left','right','up','down'] as const;
-const mistakeTypes = ['confusable','grammar','missing_slot'] as const;
+const intents = GAME_INTENTS;
+const items = GAME_ITEM_IDS;
+const targets = GAME_TARGET_IDS;
+const directions = GAME_DIRECTIONS;
+const mistakeTypes = MISTAKE_TYPES;
 const interpretationKeys = new Set(['utteranceId','naturalText','intent','itemId','targetEntityId','direction','confidence','detectedMistake','explanationZh']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {

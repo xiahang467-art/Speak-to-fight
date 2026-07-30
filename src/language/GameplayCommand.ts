@@ -1,11 +1,8 @@
-export type GameplayIntent = 'SUMMON_EQUIPMENT' | 'MOVE_OBJECT' | 'THROW_OBJECT' | 'OPEN_OBJECT' | 'USE_OBJECT' | 'TURN_LIGHT_OFF' | 'CAST_SKILL' | 'SUMMON_WRONG_ITEM' | 'UNKNOWN';
+import { DAILY_OBJECT_IDS, GAME_INTENTS } from './VoiceVocabulary';
 
-export const DAILY_OBJECT_IDS = [
-  'lantern', 'bell', 'gate', 'charm', 'bamboo', 'leaf', 'umbrella', 'bridge',
-  'noodles', 'coin', 'basket', 'cup', 'plate', 'spoon', 'pan', 'kettle',
-  'fridge', 'apple', 'table', 'book', 'lamp', 'computer', 'phone', 'clock',
-  'window', 'desk', 'ticket', 'train', 'door', 'seat', 'bag', 'map',
-] as const;
+export type GameplayIntent = typeof GAME_INTENTS[number];
+
+export { DAILY_OBJECT_IDS };
 
 export type DailyObjectId = typeof DAILY_OBJECT_IDS[number];
 

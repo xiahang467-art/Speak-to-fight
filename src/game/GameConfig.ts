@@ -15,6 +15,9 @@ import { CommandBlockScene } from './scenes/CommandBlockScene';
 import { CommandBlockResultScene } from './scenes/CommandBlockResultScene';
 import { HospitalScene } from './scenes/HospitalScene';
 import { BookshelfScene } from './scenes/BookshelfScene';
+import { TowerDefensePrepareScene } from './scenes/TowerDefensePrepareScene';
+import { TowerDefenseScene } from './scenes/TowerDefenseScene';
+import { TowerDefenseResultScene } from './scenes/TowerDefenseResultScene';
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -43,6 +46,9 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     CommandBlockPrepareScene,
     CommandBlockScene,
     CommandBlockResultScene,
+    TowerDefensePrepareScene,
+    TowerDefenseScene,
+    TowerDefenseResultScene,
   ],
   input: { gamepad: true },
   scale: {

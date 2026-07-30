@@ -52,6 +52,20 @@ export class ModeSelectScene extends Phaser.Scene {
       () => this.scene.start('CommandBlockPrepareScene'),
     );
     addButton(this, 216, 662, '返回主菜单', () => this.scene.start('MainMenuScene')).setScale(.72);
+    // Phase 1 temporary entry point — a lightweight text link rather than a full
+    // third glossy card, since properly fitting 3 cards (506px each) into this
+    // layout is its own UI task, deferred to a later polish pass once there's
+    // more than one tower-defense arena to actually pick between.
+    const towerDefenseLink = this.add.text(1198, 630, '🏗 早期试玩 · 塔防模式 →', {
+      fontFamily: 'Arial',
+      fontSize: '13px',
+      fontStyle: 'bold',
+      color: '#ffcf7e',
+      letterSpacing: 1,
+    }).setOrigin(1, .5).setInteractive({ useHandCursor: true });
+    towerDefenseLink.on('pointerover', () => towerDefenseLink.setColor('#ffe6b0'));
+    towerDefenseLink.on('pointerout', () => towerDefenseLink.setColor('#ffcf7e'));
+    towerDefenseLink.on('pointerdown', () => this.scene.start('TowerDefensePrepareScene'));
     this.add.text(1198, 678, `${getArena(arena.id).name.toUpperCase()}  //  HORIZONTAL`, {
       fontFamily: 'Arial',
       fontSize: '8px',
