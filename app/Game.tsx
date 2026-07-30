@@ -540,8 +540,19 @@ export default function Game() {
     let frameId = 0;
     let previous = performance.now();
     let accumulator = 0;
+    let lastAppHeight = 0;
     const fixedStep = 1 / 60;
     const animate = (now: number) => {
+      const visibleHeight = Math.round(
+        window.visualViewport?.height ?? window.innerHeight,
+      );
+      if (visibleHeight !== lastAppHeight) {
+        lastAppHeight = visibleHeight;
+        document.documentElement.style.setProperty(
+          "--app-height",
+          `${visibleHeight}px`,
+        );
+      }
       accumulator += Math.min(0.1, Math.max(0, (now - previous) / 1000));
       previous = now;
       while (accumulator >= fixedStep) {
