@@ -1294,16 +1294,13 @@ export class GameEngine {
           resolution,
           effectPosition: { x: CORE_X, y: this.coreGround() - 70 },
         };
-      } else if (!this.needsStarterLessons()) {
-        this.setToast("当前不是准备阶段。", 2);
       }
+      this.setToast("当前不是准备阶段。", 2);
       return {
         status: "rejected",
         transcript,
         resolution,
-        reason: this.needsStarterLessons()
-          ? "请先完成首日三项必修"
-          : "当前不是准备阶段",
+        reason: "当前不是准备阶段",
       };
     }
     if (resolution.kind === "ambiguous") {
@@ -1428,7 +1425,7 @@ export class GameEngine {
         requiredComplete && REQUIRED_STARTER_ACTIONS.includes(
           actionId as (typeof REQUIRED_STARTER_ACTIONS)[number],
         )
-          ? "首日必修 3/3 完成 · 150秒准备计时现在开始"
+          ? "首日必修 3/3 完成 · 已具备基础防线"
           : `${definition.english} 已学会 · 夜晚可用英语召唤`,
         4,
       );
@@ -1640,13 +1637,6 @@ export class GameEngine {
     if (!this.started || !["prep", "intermission"].includes(this.phase)) {
       return false;
     }
-    if (this.needsStarterLessons()) {
-      this.setToast(
-        `第一夜尚未开放 · 先完成首日必修 ${this.starterLessonCount()}/${REQUIRED_STARTER_ACTIONS.length}`,
-        4,
-      );
-      return false;
-    }
     this.beginWave();
     return true;
   }
@@ -1659,10 +1649,7 @@ export class GameEngine {
     this.toastTimer = Math.max(0, this.toastTimer - dt);
     if (this.toastTimer === 0) this.toast = null;
 
-    if (
-      (this.phase === "prep" || this.phase === "intermission") &&
-      !this.needsStarterLessons()
-    ) {
+    if (this.phase === "prep" || this.phase === "intermission") {
       this.phaseTimer = Math.max(0, this.phaseTimer - dt);
       if (this.phaseTimer <= 0) this.beginWave();
     } else if (this.phase === "wave") {
@@ -1715,7 +1702,6 @@ export class GameEngine {
 
   private beginWave(): void {
     if (this.waveIndex < 0 || this.waveIndex >= WAVE_DEFINITIONS.length) return;
-    if (this.needsStarterLessons()) return;
     this.phase = "wave";
     this.phaseTimer = 0;
     this.waveElapsed = 0;
@@ -3476,8 +3462,6 @@ export class GameEngine {
         ? this.spawnCursor >= this.waveSchedule.length
           ? "清理残敌"
           : formatSeconds(Math.max(0, wave.durationTarget - this.waveElapsed))
-        : this.needsStarterLessons()
-          ? "等待学习"
         : formatSeconds(this.phaseTimer);
     this.callbacks.onHud({
       started: this.started,
@@ -3500,7 +3484,8 @@ export class GameEngine {
       learnedActions: cloneLearnedActions(this.learnedActions),
       starterLessonsCompleted: this.starterLessonCount(),
       starterLessonsTotal: REQUIRED_STARTER_ACTIONS.length,
-      prepTimerStarted: !this.needsStarterLessons(),
+      prepTimerStarted:
+        this.started && (this.phase === "prep" || this.phase === "intermission"),
       dailyLessonsLearned: this.dailyLessonCount(),
       dailyLessonLimit: DAILY_LESSON_LIMIT,
       dailyLearnedWordKeys: [...this.learningDay.learnedWordKeys],

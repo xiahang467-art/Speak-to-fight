@@ -60,7 +60,9 @@ input:focus-visible {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100svh;
   height: 100dvh;
+  height: var(--app-height, 100dvh);
   overflow: hidden;
   isolation: isolate;
   background: #111622;
@@ -1799,6 +1801,9 @@ kbd {
   .codex-portal-frame {
     width: 100vw;
     height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    height: var(--app-height, 100dvh);
     border-width: 0;
   }
 

@@ -641,7 +641,15 @@ export default function Game() {
 
   useEffect(() => {
     const coarse = window.matchMedia("(pointer: coarse)");
+    const updateAppHeight = () => {
+      const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
+      document.documentElement.style.setProperty(
+        "--app-height",
+        `${visibleHeight}px`,
+      );
+    };
     const refresh = () => {
+      updateAppHeight();
       const touchPreview =
         new URLSearchParams(window.location.search).get("touch") === "1";
       const isCoarse =
@@ -666,10 +674,12 @@ export default function Game() {
     coarse.addEventListener?.("change", refresh);
     window.addEventListener("resize", refresh);
     window.addEventListener("orientationchange", refresh);
+    window.visualViewport?.addEventListener("resize", refresh);
     return () => {
       coarse.removeEventListener?.("change", refresh);
       window.removeEventListener("resize", refresh);
       window.removeEventListener("orientationchange", refresh);
+      window.visualViewport?.removeEventListener("resize", refresh);
     };
   }, []);
 
@@ -1258,9 +1268,7 @@ export default function Game() {
               <div className="codex-portal-status">
                 <span>
                   {hud.daylight
-                    ? hud.prepTimerStarted
-                      ? `☀ 白昼 · 剩余 ${hud.phaseTime} · 可学习`
-                      : `☀ 首日必修 ${hud.starterLessonsCompleted}/${hud.starterLessonsTotal} · 计时尚未开始`
+                    ? `☀ 白昼 · 剩余 ${hud.phaseTime} · 可学习`
                     : `☾ 第${hud.waveIndex + 1}夜 · 只读浏览`}
                 </span>
                 <small>世界时间仍在流动</small>

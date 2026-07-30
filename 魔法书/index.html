@@ -358,9 +358,9 @@ function renderStarterCourse(){
     const unavailable=(!gameState.daylight||dailyQuotaFull(info))&&!learned;
     return `<button class="starter-word${learned?' learned':''}" onclick="openStarterLesson('${esc(english)}')" ${unavailable?'disabled':''}>${learned?'✓ ':''}${esc(info.w.en)}<span>${esc(info.w.zh)} · ${learned?'已完成':dailyQuotaFull(info)?'今日名额已满':'点击学习'}</span></button>`;
   }).join('');
-  const status=gameState.prepTimerStarted
-    ?'必修完成 · 防守准备计时已启动'
-    :`完成 ${gameState.starterLessonsCompleted||0}/${gameState.starterLessonsTotal||required.length} 后才会开始首日计时`;
+  const status=gameState.starterLessonsCompleted>=(gameState.starterLessonsTotal||required.length)
+    ?'必修完成 · 已具备基础防线'
+    :`完成 ${gameState.starterLessonsCompleted||0}/${gameState.starterLessonsTotal||required.length} · 推荐优先学会（夜晚仍会按时降临）`;
   holder.innerHTML=`<strong>首日必修</strong><small>${status}</small>${buttons}`;
 }
 function openStarterLesson(english){
