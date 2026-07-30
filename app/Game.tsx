@@ -3,13 +3,11 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import codexDocument from "./game/codex.json";
 import {
   ACTION_ORDER,
   CODEX_ACTIONS,
@@ -43,19 +41,6 @@ import {
 } from "../incantation-voice-kit/src/index";
 
 type GameMode = "menu" | "playing" | "paused" | "victory" | "defeat";
-type BookTab = number | "index";
-
-interface CodexWord {
-  id: string;
-  en: string;
-  zh: string;
-  category: string;
-  cost: number;
-  type: string;
-  usage: string;
-}
-
-const ALL_CODEX_WORDS = (codexDocument.words ?? []) as CodexWord[];
 const ACTION_BY_ENGLISH = new Map(
   ACTION_ORDER.map((id) => [CODEX_ACTIONS[id].english.toLowerCase(), id]),
 );
@@ -275,8 +260,6 @@ export default function Game() {
   const [hud, setHud] = useState<HudSnapshot>(EMPTY_HUD);
   const [hasSave, setHasSave] = useState(false);
   const [bookOpen, setBookOpen] = useState(false);
-  const [bookTab, setBookTab] = useState<BookTab>(0);
-  const [bookSearch, setBookSearch] = useState("");
   const [textCommand, setTextCommand] = useState("");
   const [voice, setVoice] = useState<VoiceSnapshot>(IDLE_VOICE);
   const [muted, setMuted] = useState(false);
@@ -380,10 +363,7 @@ export default function Game() {
       onSound: playSound,
       onWin: () => changeMode("victory"),
       onLose: () => changeMode("defeat"),
-      onBookUnlock: (tier) => {
-        setBookTab(tier);
-        setBook(true);
-      },
+      onBookUnlock: () => setBook(true),
       onCastEffect: ({ actionId }) => {
         const action = CODEX_ACTIONS[actionId];
         voiceController?.playSuccess({
@@ -403,7 +383,6 @@ export default function Game() {
       modeRef.current = "playing";
       setMode("playing");
       if (showcase === "wave4") {
-        setBookTab(3);
         setBook(true);
         setVoice({
           state: "listening",
@@ -716,7 +695,6 @@ export default function Game() {
     setHasSave(true);
     setConfirmReset(false);
     setBook(true);
-    setBookTab(0);
     changeMode("playing");
   }, [changeMode, setBook, unlockAudio]);
 
@@ -729,7 +707,6 @@ export default function Game() {
     unlockAudio();
     const loaded = engineRef.current?.loadFromStorage() ?? false;
     if (loaded) {
-      setBookTab(engineRef.current?.unlockedTier ?? 0);
       setBook(engineRef.current?.needsStarterLessons() ?? false);
       changeMode("playing");
     } else {
@@ -1026,30 +1003,6 @@ export default function Game() {
     if (bookOpen) sendBookState();
   }, [bookOpen, sendBookState]);
 
-  const tierActions = useMemo(
-    () =>
-      ACTION_ORDER.filter(
-        (id) =>
-          CODEX_ACTIONS[id].tier === bookTab &&
-          typeof bookTab === "number" &&
-          bookTab <= hud.unlockedTier,
-      ),
-    [bookTab, hud.unlockedTier],
-  );
-
-  const indexResults = useMemo(() => {
-    const query = bookSearch.trim().toLowerCase();
-    const results = query
-      ? ALL_CODEX_WORDS.filter(
-          (word) =>
-            word.en.toLowerCase().includes(query) ||
-            word.zh.includes(bookSearch.trim()) ||
-            word.category.toLowerCase().includes(query),
-        )
-      : ALL_CODEX_WORDS;
-    return results.slice(0, 48);
-  }, [bookSearch]);
-
   const mastered = ACTION_ORDER.filter((id) => (hud.mastery[id]?.uses ?? 0) > 0)
     .sort(
       (a, b) =>
@@ -1220,17 +1173,15 @@ export default function Game() {
             <kbd>M</kbd>
           </section>
 
-          {voice.state === "unsupported" ? (
-            <form className="voice-text-fallback" onSubmit={submitTextCommand}>
-              <input
-                value={textCommand}
-                onChange={(event) => setTextCommand(event.target.value)}
-                placeholder="输入已学会的英文言灵"
-                aria-label="输入已学会的英文言灵"
-              />
-              <button type="submit">写入</button>
-            </form>
-          ) : null}
+          <form className="voice-text-fallback" onSubmit={submitTextCommand}>
+            <input
+              value={textCommand}
+              onChange={(event) => setTextCommand(event.target.value)}
+              placeholder="输入已学会的英文言灵"
+              aria-label="输入已学会的英文言灵"
+            />
+            <button type="submit">写入</button>
+          </form>
 
           {incantationEffect ||
           voice.state === "listening" ||
