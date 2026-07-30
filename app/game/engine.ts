@@ -309,6 +309,11 @@ export class GameEngine {
   private readonly callbacks: EngineCallbacks;
   private seed = 731_204;
   private terrain: TerrainProfile = createTerrainProfile(this.seed);
+  private backgroundImages: Array<HTMLImageElement | null> = Array(6).fill(
+    null,
+  );
+  private cloudImages: Array<HTMLImageElement | null> = Array(6).fill(null);
+  private sunImage: HTMLImageElement | null = null;
   private groundImage: HTMLImageElement | null = null;
   private towerImage: HTMLImageElement | null = null;
   private archerArrowImage: HTMLImageElement | null = null;
@@ -487,6 +492,30 @@ export class GameEngine {
           }
         }
       };
+      const backgroundPaths = [
+        "./game/background/normal/sky.png",
+        "./game/background/normal/castle.png",
+        "./game/background/normal/layer-4.png",
+        "./game/background/normal/layer-3.png",
+        "./game/background/normal/layer-2.png",
+        "./game/background/normal/layer-1.png",
+      ];
+      for (let index = 0; index < backgroundPaths.length; index += 1) {
+        loadImage(backgroundPaths[index], (image) => {
+          this.backgroundImages[index] = image;
+        });
+      }
+      for (let index = 0; index < this.cloudImages.length; index += 1) {
+        loadImage(
+          `./game/background/atmosphere/cloud-${index + 1}.png`,
+          (image) => {
+            this.cloudImages[index] = image;
+          },
+        );
+      }
+      loadImage("./game/background/atmosphere/sun.png", (image) => {
+        this.sunImage = image;
+      });
       loadImage("./game/terrain/grass.png", (image) => {
         this.groundImage = image;
       });
@@ -2441,7 +2470,24 @@ export class GameEngine {
     }
   }
 
+  private patrolBounds(): { left: number; right: number } {
+    const DEFAULT_RADIUS = 185;
+    let left = CORE_X - DEFAULT_RADIUS;
+    let right = CORE_X + DEFAULT_RADIUS;
+    for (const structure of this.structures) {
+      if (structure.actionId !== "tower") continue;
+      const rect = this.structureRect(structure);
+      if (rect.x < CORE_X) {
+        left = Math.min(left, rect.x);
+      } else if (rect.x + rect.width > CORE_X) {
+        right = Math.max(right, rect.x + rect.width);
+      }
+    }
+    return { left, right };
+  }
+
   private updateArchers(dt: number): void {
+    const { left: patrolLeft, right: patrolRight } = this.patrolBounds();
     for (const archer of [...this.archers]) {
       const actionId = this.unitAction(archer);
       const definition = CODEX_ACTIONS[actionId];
@@ -2608,23 +2654,26 @@ export class GameEngine {
           approachTarget.x + ENEMY_DEFINITIONS[approachTarget.kind].width / 2;
         archer.patrolDirection = targetCenter < centerX ? -1 : 1;
         archer.facing = archer.patrolDirection;
-        archer.x +=
-          archer.patrolDirection *
-          (actionId === "swordsman"
-            ? 28
-            : actionId === "knight"
-              ? 18
-              : 23) *
-          dt;
+        archer.x = Math.min(
+          patrolRight,
+          Math.max(
+            patrolLeft,
+            archer.x +
+              archer.patrolDirection *
+                (actionId === "swordsman"
+                  ? 28
+                  : actionId === "knight"
+                    ? 18
+                    : 23) *
+                dt,
+          ),
+        );
         archer.y =
           this.groundAt(archer.x + unitWidth / 2) - unitHeight;
         continue;
       }
-      const patrolRadius = 185;
-      const leftBound = CORE_X - patrolRadius;
-      const rightBound = CORE_X + patrolRadius;
-      if (archer.x <= leftBound) archer.patrolDirection = 1;
-      if (archer.x >= rightBound) archer.patrolDirection = -1;
+      if (archer.x <= patrolLeft) archer.patrolDirection = 1;
+      if (archer.x >= patrolRight) archer.patrolDirection = -1;
       archer.facing = archer.patrolDirection;
       archer.x +=
         archer.patrolDirection *
@@ -3592,6 +3641,7 @@ export class GameEngine {
     const danger = isNight
       ? Math.min(1, 0.52 + this.waveIndex * 0.09)
       : Math.min(0.18, 0.04 + this.waveIndex * 0.018);
+    const horizon = Math.round(this.coreGround() - this.cameraY);
     const top = this.mixColor("#73b6c7", "#201936", danger);
     const bottom = this.mixColor("#d9d79d", "#5a3651", danger);
     const gradient = context.createLinearGradient(0, 0, 0, height);
@@ -3599,38 +3649,127 @@ export class GameEngine {
     gradient.addColorStop(1, bottom);
     context.fillStyle = gradient;
     context.fillRect(0, 0, width, height);
-    context.fillStyle = isNight
-      ? "rgba(222,225,245,0.72)"
-      : `rgba(247, 226, 157, ${0.78 - danger * 0.2})`;
-    context.fillRect(width - 96, 34, 28, 28);
+
+    const sceneScale = Math.max(
+      width / 1024,
+      (Math.max(160, horizon) + 20) / 346,
+    );
+    const sceneWidth = 1024 * sceneScale;
+    const sceneHeight = 346 * sceneScale;
+    const sceneY = horizon + 20 - sceneHeight;
+    const drawRepeatedLayer = (
+      image: HTMLImageElement | null,
+      parallax: number,
+    ) => {
+      if (!image) return;
+      const offset =
+        -(((this.cameraX * parallax) % sceneWidth) + sceneWidth) %
+        sceneWidth;
+      for (let x = offset - sceneWidth; x < width + sceneWidth; x += sceneWidth) {
+        context.drawImage(
+          image,
+          Math.round(x),
+          Math.round(sceneY),
+          Math.ceil(sceneWidth),
+          Math.ceil(sceneHeight),
+        );
+      }
+    };
+
+    drawRepeatedLayer(this.backgroundImages[0], 0.01);
+
+    if (!isNight && this.sunImage) {
+      const sunSize = Math.max(26, Math.round(34 * sceneScale));
+      context.save();
+      context.globalAlpha = 0.94;
+      context.drawImage(
+        this.sunImage,
+        Math.round(width * 0.78 - sunSize / 2),
+        Math.max(18, Math.round(sceneY + sceneHeight * 0.14)),
+        sunSize,
+        sunSize,
+      );
+      context.restore();
+    }
+
+    context.save();
+    context.globalAlpha = isNight ? 0.18 : 0.66;
+    for (let index = 0; index < this.cloudImages.length; index += 1) {
+      const image = this.cloudImages[index];
+      if (!image) continue;
+      const cloudScale = (0.72 + (index % 3) * 0.16) * sceneScale;
+      const cloudWidth = image.width * cloudScale;
+      const cloudHeight = image.height * cloudScale;
+      const travelWidth = width + cloudWidth + 100;
+      const drift =
+        index % 2 === 0 ? this.elapsed * (1.2 + index * 0.12) : -this.elapsed;
+      const rawX =
+        index * 181 + drift - this.cameraX * (0.018 + index * 0.002);
+      const x =
+        ((rawX % travelWidth) + travelWidth) % travelWidth -
+        cloudWidth -
+        50;
+      const y = Math.max(
+        12,
+        sceneY + 22 + ((index * 29) % Math.max(44, sceneHeight * 0.31)),
+      );
+      context.drawImage(
+        image,
+        Math.round(x),
+        Math.round(y),
+        Math.max(1, Math.round(cloudWidth)),
+        Math.max(1, Math.round(cloudHeight)),
+      );
+    }
+    context.restore();
+
+    const castle = this.backgroundImages[1];
+    if (castle) {
+      const castleFocus =
+        width / 2 +
+        (CORE_X - (this.cameraX + width / 2)) * 0.12;
+      context.drawImage(
+        castle,
+        Math.round(castleFocus - 319 * sceneScale),
+        Math.round(sceneY),
+        Math.ceil(sceneWidth),
+        Math.ceil(sceneHeight),
+      );
+    }
+
+    drawRepeatedLayer(this.backgroundImages[2], 0.045);
+    drawRepeatedLayer(this.backgroundImages[3], 0.08);
+    drawRepeatedLayer(this.backgroundImages[4], 0.14);
+    drawRepeatedLayer(this.backgroundImages[5], 0.22);
+
+    if (this.backgroundImages.slice(2).every((image) => image === null)) {
+      context.fillStyle = this.mixColor("#527a63", "#27263e", danger);
+      context.beginPath();
+      context.moveTo(0, horizon);
+      for (let x = 0; x <= width + 40; x += 40) {
+        const worldX = x + this.cameraX * 0.18;
+        context.lineTo(x, horizon - 40 - Math.sin(worldX / 95) * 18);
+      }
+      context.lineTo(width, horizon);
+      context.closePath();
+      context.fill();
+    }
+
     if (isNight) {
-      context.fillStyle = top;
-      context.fillRect(width - 88, 30, 22, 22);
+      context.fillStyle = `rgba(20, 14, 46, ${0.5 + danger * 0.18})`;
+      context.fillRect(0, 0, width, height);
+      context.fillStyle = "rgba(222,225,245,0.84)";
+      context.fillRect(width - 88, 30, 28, 28);
+      context.fillStyle = "rgba(28, 23, 52, 0.96)";
+      context.fillRect(width - 79, 26, 23, 23);
+      context.fillStyle = "rgba(255,255,230,0.72)";
+      for (let index = 0; index < 22; index += 1) {
+        const x = (index * 97 + this.waveIndex * 31) % width;
+        const y = 18 + ((index * 47) % Math.max(40, height * 0.55));
+        context.fillRect(x, y, index % 4 === 0 ? 2 : 1, 1);
+      }
     }
-    context.fillStyle = "rgba(255,255,230,0.65)";
-    for (let index = 0; index < 22; index += 1) {
-      const x = (index * 97 + this.waveIndex * 31) % width;
-      const y = 18 + ((index * 47) % Math.max(40, height * 0.55));
-      context.fillRect(x, y, index % 4 === 0 ? 2 : 1, 1);
-    }
-    const horizon = Math.round(this.coreGround() - this.cameraY);
-    context.fillStyle = this.mixColor("#527a63", "#27263e", danger);
-    context.beginPath();
-    context.moveTo(0, horizon);
-    for (let x = 0; x <= width + 40; x += 40) {
-      const worldX = x + this.cameraX * 0.18;
-      context.lineTo(x, horizon - 40 - Math.sin(worldX / 95) * 18);
-    }
-    context.lineTo(width, horizon);
-    context.closePath();
-    context.fill();
-    context.fillStyle = this.mixColor("#315448", "#1c2033", danger);
-    for (let x = -30; x < width + 40; x += 46) {
-      const offset = ((x + this.cameraX * 0.35) % 62 + 62) % 62;
-      context.fillRect(x - offset, horizon - 48, 7, 48);
-      context.fillRect(x - offset - 11, horizon - 58, 28, 18);
-      context.fillRect(x - offset - 18, horizon - 49, 40, 16);
-    }
+
     if (isNight) {
       this.drawEnemyPortalBackdrop(context, width, horizon);
     }
